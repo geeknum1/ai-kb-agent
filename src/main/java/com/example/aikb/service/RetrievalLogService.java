@@ -27,6 +27,7 @@ public class RetrievalLogService {
 
     private final RetrievalLogMapper retrievalLogMapper;
     private final ObjectMapper objectMapper;
+    private final com.example.aikb.rag.PiiMasker piiMasker;
 
     public void record(String requestId, String scene, Long appId, Long kbId, String tenantId,
                        String userId, String question, List<Reranker.RankedChunk> hits, long elapsedMs) {
@@ -38,7 +39,8 @@ public class RetrievalLogService {
             entity.setKbId(kbId);
             entity.setTenantId(tenantId);
             entity.setUserId(userId);
-            entity.setQuestion(truncate(question, 500));
+            // 问题可能带手机号、身份证，长期留存前先脱敏；排障按 chunkId 回原文
+            entity.setQuestion(truncate(piiMasker.mask(question), 500));
             entity.setHitCount(hits == null ? 0 : hits.size());
             entity.setTopScore(hits == null || hits.isEmpty() ? null : round(hits.get(0).score()));
             entity.setElapsedMs((int) Math.min(Integer.MAX_VALUE, Math.max(0, elapsedMs)));

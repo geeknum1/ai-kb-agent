@@ -27,6 +27,7 @@ public class AuditService {
     public static final String LOGIN_SUCCESS = "LOGIN_SUCCESS";
     public static final String LOGIN_FAILED = "LOGIN_FAILED";
     public static final String DOC_DELETE = "DOC_DELETE";
+    public static final String DOC_DEDUP = "DOC_DEDUP";
     public static final String DOC_ACL_UPDATE = "DOC_ACL_UPDATE";
     public static final String DOC_ACL_QUERY = "DOC_ACL_QUERY";
     public static final String ADMIN_STATS_QUERY = "ADMIN_STATS_QUERY";
@@ -48,6 +49,7 @@ public class AuditService {
     public static final String CHUNK_STATUS_CHANGE = "CHUNK_STATUS_CHANGE";
 
     private final AuditLogMapper auditLogMapper;
+    private final com.example.aikb.rag.PiiMasker piiMasker;
 
     /** 按当前登录用户记录审计日志。 */
     public void record(String action, String target, String detail, boolean success) {
@@ -65,7 +67,7 @@ public class AuditService {
         entity.setTenantId(truncate(tenantId, 64));
         entity.setAction(action);
         entity.setTarget(truncate(target, 128));
-        entity.setDetail(truncate(detail, 1000));
+        entity.setDetail(truncate(piiMasker.mask(detail), 1000));
         entity.setIp(clientIp());
         entity.setSuccess(success ? 1 : 0);
         entity.setCreateTime(LocalDateTime.now());

@@ -102,6 +102,22 @@ class IndexConsistencyServiceTest {
     }
 
     @Test
+    void purgesChunksOfDeletedDocument() {
+        mockChunks(1L, 2L);
+        vectorStore.ids.addAll(List.of(1L, 2L));
+        DocumentDoc other = new DocumentDoc();
+        other.setId(99L);
+        when(documentMapper.selectList(any())).thenReturn(List.of(other));
+
+        IndexConsistencyService.Report report = service.check(true);
+
+        assertEquals(1, report.orphanChunkDocs());
+        assertEquals(2, report.purgedChunks());
+        verify(chunkMapper).delete(any(Wrapper.class));
+        assertTrue(vectorStore.removed.isEmpty());
+    }
+
+    @Test
     void unsupportedStoreSkipsCheck() {
         vectorStore.supported = false;
 

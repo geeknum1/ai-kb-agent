@@ -81,6 +81,13 @@ public class DocumentParseService {
                 throw new BizException(400, "文档切片结果为空");
             }
 
+            // 解析期间文档可能已被用户删除：此时若继续写切片，会留下无主切片与向量，
+            // 检索仍能命中已删除的内容（属于数据越权），所以写库前必须复核一次。
+            if (documentDocMapper.selectById(docId) == null) {
+                log.warn("文档在解析期间被删除，放弃入库。docId={}", docId);
+                return;
+            }
+
             Set<String> seenHashes = loadExistingHashes(document.getTenantId());
             List<DocChunk> rows = new ArrayList<>(pieces.size());
             int skipped = 0;
@@ -120,6 +127,15 @@ public class DocumentParseService {
                         document.getTenantId(), vector));
             }
             vectorStore.addAll(vectors);
+
+            // 向量写入后再复核一次：删除动作可能刚好发生在切片写入之后
+            if (documentDocMapper.selectById(docId) == null) {
+                log.warn("文档在入库过程中被删除，回滚切片与向量。docId={}", docId);
+                docChunkMapper.delete(new com.baomidou.mybatisplus.core.conditions.query
+                        .LambdaQueryWrapper<DocChunk>().eq(DocChunk::getDocId, docId));
+                vectorStore.removeByDocId(docId);
+                return;
+            }
 
             document.setChunkCount(rows.size());
             document.setStatus("READY");

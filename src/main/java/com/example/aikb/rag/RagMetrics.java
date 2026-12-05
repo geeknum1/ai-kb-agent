@@ -79,6 +79,12 @@ public class RagMetrics {
         }
     }
 
+    /** 无主切片：切片所属文档已删除，检索仍可能命中 */
+    public void orphanChunks(int docCount, int chunkCount) {
+        counter("aikb.index.orphan_chunk", "unit", "doc").increment(docCount);
+        counter("aikb.index.orphan_chunk", "unit", "chunk").increment(chunkCount);
+    }
+
     private Counter counter(String name, String tagKey, String tagValue) {
         return Counter.builder(name).tag(tagKey, tagValue).register(registry);
     }

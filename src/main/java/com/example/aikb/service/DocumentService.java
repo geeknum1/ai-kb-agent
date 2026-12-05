@@ -72,6 +72,25 @@ public class DocumentService {
             throw new BizException(500, "读取上传文件失败：" + e.getMessage());
         }
 
+        // 内容级去重：同租户同内容哈希直接复用已有文档，避免重复文档绕过文档权限、稀释检索结果。
+        // 必须在「同名替换」之前判断，否则同名同内容上传会先把旧文档删掉，去重永远命不中。
+        String contentHash = com.example.aikb.rag.HashUtil.sha256Hex(bytes);
+        List<DocumentDoc> sameContent = documentDocMapper.selectList(
+                new LambdaQueryWrapper<DocumentDoc>()
+                        .eq(DocumentDoc::getTenantId, effectiveTenant)
+                        .eq(DocumentDoc::getContentHash, contentHash)
+                        .in(DocumentDoc::getStatus, List.of("PENDING", "PROCESSING", "READY"))
+                        .orderByAsc(DocumentDoc::getId)
+                        .last("LIMIT 1"));
+        if (!sameContent.isEmpty()) {
+            DocumentDoc existing = sameContent.get(0);
+            auditService.record(AuditService.DOC_DEDUP, "doc:" + existing.getId(),
+                    "file=" + originalName + ", hash=" + contentHash, true);
+            log.info("相同内容已存在，跳过入库：tenant={}，已有 docId={}，上传文件={}",
+                    effectiveTenant, existing.getId(), originalName);
+            return toVO(existing);
+        }
+
         // 同一租户同名文档重复上传：先清理旧切片与旧向量，避免新旧内容混杂
         removeExistingDocument(originalName, effectiveUploader, effectiveTenant);
 
@@ -84,6 +103,7 @@ public class DocumentService {
         document.setChunkCount(0);
         document.setStatus("PENDING");
         document.setStoragePath(storedName);
+        document.setContentHash(contentHash);
         document.setUploader(effectiveUploader);
         document.setTenantId(effectiveTenant);
         document.setKbId(effectiveKbId);

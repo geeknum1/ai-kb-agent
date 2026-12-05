@@ -84,6 +84,7 @@ public class RagService {
     private final GroundingVerifier groundingVerifier;
     private final PromptInjectionGuard promptInjectionGuard;
     private final DocAclService docAclService;
+    private final com.example.aikb.rag.PiiMasker piiMasker;
 
     public AskResponse ask(AskRequest request) {
         long start = System.currentTimeMillis();
@@ -109,7 +110,8 @@ public class RagService {
                 request.topK(), tenantId, userId, config);
 
         if (hits.isEmpty()) {
-            log.info("检索无命中，拒答。requestId={}，session={}，问题：{}", requestId, sessionId, question);
+            log.info("检索无命中，拒答。requestId={}，session={}，问题：{}", requestId, sessionId,
+                    piiMasker.mask(question));
             ragMetrics.refusal("no_hit");
             ragMetrics.answer(true, false, System.currentTimeMillis() - start);
             chatMemoryStore.append(memoryId, question, NO_RESULT_ANSWER);
@@ -566,7 +568,8 @@ public class RagService {
         }
         if (suspicious > 0) {
             ragMetrics.injectionSuspected(suspicious);
-            log.warn("资料中检测到 {} 处疑似指令注入，已按正文处理。问题：{}", suspicious, question);
+            log.warn("资料中检测到 {} 处疑似指令注入，已按正文处理。问题：{}", suspicious,
+                    piiMasker.mask(question));
         }
         StringBuilder builder = new StringBuilder("资料：\n");
         if (suspicious > 0) {
