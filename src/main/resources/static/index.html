@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mucha · 企业知识中枢</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070B12'/%3E%3Cpath d='M16 42c8-16 24-16 32 0' stroke='%237DE2C3' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='24' r='4' fill='%23E7C68B'/%3E%3C/svg%3E">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/assets/icon-192.png">
+    <meta name="theme-color" content="#05080e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Mucha">
+    <link rel="stylesheet" href="/assets/app.css?v=20261215">
+</head>
+<body>
+<div class="aurora" aria-hidden="true">
+    <span class="aurora-blob blob-mint"></span>
+    <span class="aurora-blob blob-gold"></span>
+    <span class="aurora-blob blob-blue"></span>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="login-gate" id="loginGate">
+    <div class="login-card">
+        <div class="login-brand">
+            <div class="brand-mark">
+                <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                    <path d="M8 32c8-16 24-16 32 0" stroke="url(#loginMarkGrad)" stroke-width="3.2" stroke-linecap="round"/>
+                    <circle cx="24" cy="17" r="3.4" fill="#C98A4B"/>
+                    <defs>
+                        <linearGradient id="loginMarkGrad" x1="8" y1="32" x2="40" y2="18">
+                            <stop stop-color="#9E3B22"/>
+                            <stop offset="1" stop-color="#C98A4B"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <div class="brand-copy">
+                <span class="brand-name">Mucha</span>
+                <span class="brand-sub">KNOWLEDGE OS</span>
+            </div>
+        </div>
+        <h2>登录控制台</h2>
+        <p class="login-sub">使用企业账号访问知识库与业务 Agent</p>
+        <form id="loginForm">
+            <label>账号<input id="loginUser" placeholder="请输入账号" autocomplete="username" spellcheck="false"></label>
+            <label>密码<input id="loginPass" type="password" placeholder="请输入密码" autocomplete="current-password"></label>
+            <button class="btn primary" type="submit" id="loginBtn">登录</button>
+            <div class="login-error" id="loginError"></div>
+        </form>
+        <div class="login-hint">首次启动默认账号：admin / admin123 · demo / demo123</div>
+    </div>
+</div>
+
+<div class="shell">
+    <aside class="rail">
+        <div class="brand">
+            <div class="brand-mark">
+                <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                    <path d="M8 32c8-16 24-16 32 0" stroke="url(#markGrad)" stroke-width="3.2" stroke-linecap="round"/>
+                    <circle cx="24" cy="17" r="3.4" fill="#C98A4B"/>
+                    <defs>
+                        <linearGradient id="markGrad" x1="8" y1="32" x2="40" y2="18">
+                            <stop stop-color="#9E3B22"/>
+                            <stop offset="1" stop-color="#C98A4B"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <div class="brand-copy">
+                <span class="brand-name">Mucha</span>
+                <span class="brand-sub">KNOWLEDGE OS</span>
+            </div>
+        </div>
+
+        <nav class="nav" aria-label="主导航">
+            <button class="nav-item active" data-page="overview">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9zm0 7h6v-5H4v5zm10 0h6V11h-6v9zm0-16v5h6V4h-6z"/></svg>
+                <span>运营概览</span>
+            </button>
+            <button class="nav-item" data-page="knowledge">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5v-13zM6.5 5H17v14H6.5a.5.5 0 0 0-.5.5v-14z"/></svg>
+                <span>知识库</span>
+            </button>
+            <button class="nav-item" data-page="apps">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                <span>应用管理</span>
+            </button>
+            <button class="nav-item" data-page="rag">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8 8 0 0 0-8 8c0 2.4 1.1 4.6 2.8 6L6 21l4.2-1.2c.6.1 1.2.2 1.8.2a8 8 0 0 0 0-16z"/></svg>
+                <span>知识问答</span>
+            </button>
+            <button class="nav-item" data-page="hittest">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4.2-4.2" fill="none" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <span>命中测试</span>
+            </button>
+            <button class="nav-item" data-page="agent">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-2l-3 3-3-3H7a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3zm2 3.5h.01M15 11.5h.01" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <span>业务 Agent</span>
+            </button>
+            <button class="nav-item" data-page="stats">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V9m7 11V4m7 16v-7" stroke-width="2" stroke-linecap="round"/></svg>
+                <span>运营统计</span>
+            </button>
+            <button class="nav-item hidden" data-page="users" id="navUsers">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20M9.5 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM17 4.5a3 3 0 0 1 0 5.8M21 20v-1.5a4 4 0 0 0-3-3.85" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>账号管理</span>
+            </button>
+        </nav>
+
+        <div class="rail-foot">
+            <div class="status-card">
+                <span class="status-dot" id="statusDot"></span>
+                <div class="status-copy">
+                    <b id="statusText">连接中</b>
+                    <small id="statusSub">API /api/ping</small>
+                </div>
+            </div>
+            <div class="rail-meta">
+                <span>RAG · AGENT</span>
+                <span>v1.0</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div class="page-head">
+                <span class="eyebrow" id="pageEyebrow">WORKSPACE</span>
+                <h1 id="pageTitle">运营概览</h1>
+            </div>
+            <div class="topbar-actions">
+                <button class="context-chip" id="contextChip" aria-haspopup="dialog">
+                    <span class="context-dot"></span>
+                    <span id="contextLabel">east · demo</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+                </button>
+                <button class="icon-btn" id="refreshBtn" title="刷新当前页" aria-label="刷新">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="pages">
+            <section class="page active" id="page-overview">
+                <div class="hero">
+                    <div class="hero-copy">
+                        <span class="hero-tag">PRIVATE KNOWLEDGE · AGENT READY</span>
+                        <h2>让企业知识<br><em>成为可调用的能力</em></h2>
+                        <p>文档入库、语义检索、工具编排与成本治理，全部收敛在一个控制台。</p>
+                        <div class="hero-actions">
+                            <button class="btn primary" data-goto="rag">开始提问</button>
+                            <button class="btn ghost" data-goto="knowledge">上传文档</button>
+                        </div>
+                    </div>
+                    <div class="hero-orbit" aria-hidden="true">
+                        <div class="orbit-ring ring-a"></div>
+                        <div class="orbit-ring ring-b"></div>
+                        <div class="orbit-core">RAG</div>
+                        <span class="orbit-node node-a">RETRIEVE</span>
+                        <span class="orbit-node node-b">RERANK</span>
+                        <span class="orbit-node node-c">AGENT</span>
+                    </div>
+                </div>
+
+                <div class="kpi-row">
+                    <article class="kpi-card">
+                        <span class="kpi-label">知识文档</span>
+                        <strong id="kpiDocs">—</strong>
+                        <small>已入库文档数</small>
+                    </article>
+                    <article class="kpi-card">
+                        <span class="kpi-label">知识切片</span>
+                        <strong id="kpiChunks">—</strong>
+                        <small>可检索片段总数</small>
+                    </article>
+                    <article class="kpi-card">
+                        <span class="kpi-label">今日调用</span>
+                        <strong id="kpiCalls">—</strong>
+                        <small>RAG + Agent 次数</small>
+                    </article>
+                    <article class="kpi-card accent">
+                        <span class="kpi-label">今日 Token</span>
+                        <strong id="kpiTokens">—</strong>
+                        <small id="kpiCost">成本估算 —</small>
+                    </article>
+                </div>
+
+                <div class="split">
+                    <section class="panel">
+                        <div class="panel-head">
+                            <h3>知识库文档</h3>
+                            <button class="link-btn" data-goto="knowledge">管理全部 →</button>
+                        </div>
+                        <div class="mini-docs" id="overviewDocs"></div>
+                    </section>
+                    <section class="panel">
+                        <div class="panel-head">
+                            <h3>能力矩阵</h3>
+                            <span class="panel-note">RAG · AGENT · GOVERNANCE</span>
+                        </div>
+                        <ul class="cap-list">
+                            <li>
+                                <span class="cap-icon mint">01</span>
+                                <div><b>检索增强生成</b><small>语义切片 · 粗召回 · 重排 · 阈值 · 引用溯源</small></div>
+                            </li>
+                            <li>
+                                <span class="cap-icon gold">02</span>
+                                <div><b>业务 Agent</b><small>单据查询 · 规则校验 · 多轮工具编排</small></div>
+                            </li>
+                            <li>
+                                <span class="cap-icon blue">03</span>
+                                <div><b>生产治理</b><small>熔断降级 · Token 限额 · 租户隔离 · 全链路日志</small></div>
+                            </li>
+                        </ul>
+                    </section>
+                </div>
+            </section>
+
+            <section class="page" id="page-knowledge">
+                <div class="section-intro">
+                    <p>上传企业文档，系统自动完成清洗、语义切片、向量化与索引。</p>
+                    <span class="section-meta">支持文档与图片（PNG/JPG/BMP/WEBP）· OCR 异步解析</span>
+                </div>
+                <div class="kb-bar">
+                    <label class="kb-select-label">知识库
+                        <select id="kbSelect" aria-label="选择知识库"></select>
+                    </label>
+                    <button class="btn ghost small" id="kbCreateBtn" type="button">新建知识库</button>
+                    <span class="kb-meta" id="kbMeta">—</span>
+                </div>
+                <div class="knowledge-grid">
+                    <section class="panel upload-panel">
+                        <div class="panel-head"><h3>上传文档</h3><span class="panel-note">UPLOAD</span></div>
+                        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="选择或拖拽文件">
+                            <input type="file" id="fileInput" accept=".txt,.md,.markdown,.pdf,.doc,.docx,.xlsx,.png,.jpg,.jpeg,.bmp,.webp" multiple hidden>
+                            <div class="drop-icon">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5M5 19h14" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </div>
+                            <p><b>拖拽一个或多个文件到此处</b></p>
+                            <p class="muted">或点击批量选择，单文件不超过 20MB</p>
+                        </div>
+                        <div class="upload-meta hidden" id="uploadMeta">
+                            <div class="meta-row"><span>已选文件</span><b id="upCount">—</b></div>
+                            <div class="meta-row"><span>目标租户</span><b id="upTenant">—</b></div>
+                            <div class="meta-row"><span>目标知识库</span><b id="upKb">—</b></div>
+                            <ul class="upload-list" id="upList"></ul>
+                            <div class="upload-actions">
+                                <button class="btn primary small" id="upBtn">开始入库</button>
+                                <button class="btn ghost small" id="upCancel">取消</button>
+                            </div>
+                        </div>
+                        <div class="hint"><span class="pulse-dot"></span>上传后进入异步解析，状态会自动刷新</div>
+                    </section>
+
+                    <section class="panel docs-panel">
+                        <div class="panel-head">
+                            <h3>知识库 <span class="count" id="docCount">0</span></h3>
+                            <button class="btn ghost small" id="docRefresh">刷新</button>
+                        </div>
+                        <div class="doc-table" id="docTable"></div>
+                    </section>
+                </div>
+            </section>
+
+            <section class="page" id="page-apps">
+                <div class="section-intro">
+                    <p>把 prompt、检索参数与知识库绑定做成应用配置，问答时按应用执行。</p>
+                    <span class="section-meta">APP CONFIG · HYBRID RETRIEVAL</span>
+                </div>
+                <section class="panel">
+                    <div class="panel-head">
+                        <h3>应用列表 <span class="count" id="appCount">0</span></h3>
+                        <button class="btn primary small" id="appCreateBtn" type="button">新建应用</button>
+                    </div>
+                    <div class="app-table" id="appTable"></div>
+                </section>
+            </section>
+
+            <section class="page" id="page-hittest">
+                <div class="section-intro">
+                    <p>输入问题查看召回切片与语义 / 词面打分，用于调整切片与检索参数。</p>
+                    <span class="section-meta">VECTOR + BM25 · NO ANSWER</span>
+                </div>
+                <section class="panel">
+                    <div class="panel-head">
+                        <h3>检索命中测试</h3>
+                        <span class="panel-note">TOP K · SCORES</span>
+                    </div>
+                    <form class="hit-form" id="hitForm">
+                        <select id="hitApp" aria-label="应用配置"></select>
+                        <select id="hitKb" aria-label="知识库范围"></select>
+                        <input id="hitTopK" type="number" min="1" max="20" value="5" aria-label="Top K">
+                        <input id="hitQuestion" placeholder="输入问题，例如：切片策略和重排怎么做？" aria-label="测试问题">
+                        <button class="btn primary small" type="submit">开始测试</button>
+                    </form>
+                    <div class="hit-summary" id="hitSummary"></div>
+                    <div class="hit-results" id="hitResults"></div>
+                </section>
+            </section>
+
+            <section class="page" id="page-rag">
+                <div class="chat-shell">
+                    <div class="chat-head">
+                        <div>
+                            <h3>知识问答</h3>
+                            <p>只依据私有资料回答，并标注来源文件与章节</p>
+                        </div>
+                        <div class="chat-badges"><select id="ragApp" class="chat-app-select" aria-label="应用配置"></select><span class="badge">RAG</span><span class="badge ghost">引用溯源</span></div>
+                    </div>
+                    <div class="messages" id="ragMessages">
+                        <div class="empty-state">
+                            <div class="empty-mark">?</div>
+                            <h4>从你的知识库开始</h4>
+                            <p>提问后系统会先检索切片，再依据资料生成回答。</p>
+                            <div class="prompt-grid" id="ragPrompts">
+                                <button data-prompt="Rerank 在 RAG 链路里起什么作用？">Rerank 的作用是什么？</button>
+                                <button data-prompt="Milvus 默认端口是多少？">Milvus 默认端口？</button>
+                                <button data-prompt="第 9—10 天做了哪些检索优化？">第 9—10 天的优化</button>
+                            </div>
+                        </div>
+                    </div>
+                    <form class="composer" id="ragForm">
+                        <textarea id="ragInput" rows="1" placeholder="向知识库提问，例如：Rerank 在 RAG 链路里起什么作用？" aria-label="输入问题"></textarea>
+                        <button class="send-btn" type="submit" aria-label="发送">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <div class="composer-meta"><span>Enter 发送 · Shift+Enter 换行</span><span class="mono" id="ragSession"></span></div>
+                    </form>
+                </div>
+            </section>
+
+            <section class="page" id="page-agent">
+                <div class="chat-shell">
+                    <div class="chat-head">
+                        <div>
+                            <h3>业务 Agent</h3>
+                            <p>自主判断并调用内部工具，多轮取数后汇总回答</p>
+                        </div>
+                        <div class="chat-badges"><select id="agentApp" class="chat-app-select" aria-label="应用配置"></select><span class="badge gold">AGENT</span><span class="badge ghost">工具编排</span></div>
+                    </div>
+                    <div class="messages" id="agentMessages">
+                        <div class="empty-state">
+                            <div class="empty-mark gold">⌘</div>
+                            <h4>把任务交给 Agent</h4>
+                            <p>支持单据查询、规则校验与知识库检索，可连续调用多个工具。</p>
+                            <div class="prompt-grid" id="agentPrompts">
+                                <button data-prompt="查一下单据 SO20240101001 的状态">查单据状态</button>
+                                <button data-prompt="查一下单据 SO20240101001 的状态，并按授信规则判断金额是否超限">单据 + 规则判断</button>
+                                <button data-prompt="7 天无理由退货规则是什么？">查退货规则</button>
+                            </div>
+                        </div>
+                    </div>
+                    <form class="composer" id="agentForm">
+                        <textarea id="agentInput" rows="1" placeholder="描述你的业务任务，例如：查一下单据 SO20240101001 的状态" aria-label="输入任务"></textarea>
+                        <button class="send-btn gold" type="submit" aria-label="发送">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <div class="composer-meta"><span>工具调用结果会在回答上方展示</span><span class="mono" id="agentSession"></span></div>
+                    </form>
+                </div>
+            </section>
+
+            <section class="page" id="page-stats">
+                <div class="section-intro">
+                    <p>模型调用、Token 消耗与成本都在这里汇总。</p>
+                    <span class="section-meta" id="statsUpdated">—</span>
+                </div>
+                <div class="kpi-row">
+                    <article class="kpi-card"><span class="kpi-label">今日调用</span><strong id="sCalls">—</strong><small>RAG + Agent</small></article>
+                    <article class="kpi-card"><span class="kpi-label">Prompt Token</span><strong id="sPrompt">—</strong><small>输入消耗</small></article>
+                    <article class="kpi-card"><span class="kpi-label">Completion Token</span><strong id="sCompletion">—</strong><small>输出消耗</small></article>
+                    <article class="kpi-card accent"><span class="kpi-label">估算成本</span><strong id="sCost">—</strong><small>按配置单价计算</small></article>
+                </div>
+                <div class="split stats-split">
+                    <section class="panel">
+                        <div class="panel-head"><h3>场景分布</h3><span class="panel-note">BY SCENE</span></div>
+                        <div class="scene-bars" id="sceneBars"></div>
+                    </section>
+                    <section class="panel">
+                        <div class="panel-head"><h3>用户 Token</h3><span class="panel-note">BY USER</span></div>
+                        <div class="user-table" id="userTokens"></div>
+                    </section>
+                </div>
+                <section class="panel quota-panel">
+                    <div class="panel-head"><h3>额度查询</h3><span class="panel-note">DAILY QUOTA</span></div>
+                    <form class="quota-form" id="quotaForm">
+                        <input id="quotaUser" placeholder="用户 ID，例如 demo" aria-label="用户 ID">
+                        <button class="btn primary small" type="submit">查询额度</button>
+                    </form>
+                    <div class="quota-result" id="quotaResult"><span class="muted">输入用户 ID 查看当日使用量与限额</span></div>
+                </section>
+            </section>
+
+            <section class="page" id="page-users">
+                <div class="section-intro">
+                    <p>统一管理控制台账号、角色与租户归属，仅管理员可见。</p>
+                    <span class="section-meta">ADMIN ONLY · BCrypt</span>
+                </div>
+                <section class="panel">
+                    <div class="panel-head">
+                        <h3>账号列表 <span class="count" id="userCount">0</span></h3>
+                        <button class="btn primary small" id="userCreateBtn">新建账号</button>
+                    </div>
+                    <form class="user-filter" id="userFilter">
+                        <input id="userKeyword" placeholder="搜索账号 / 显示名" aria-label="搜索账号">
+                        <input id="userTenant" placeholder="租户，如 east" aria-label="租户">
+                        <select id="userRole" aria-label="角色">
+                            <option value="">全部角色</option>
+                            <option value="ADMIN">ADMIN</option>
+                            <option value="USER">USER</option>
+                        </select>
+                        <select id="userStatus" aria-label="状态">
+                            <option value="">全部状态</option>
+                            <option value="1">启用</option>
+                            <option value="0">禁用</option>
+                        </select>
+                        <button class="btn primary small" type="submit">筛选</button>
+                        <button class="btn ghost small" type="button" id="userFilterReset">重置</button>
+                    </form>
+                    <div class="user-admin-table" id="userAdminTable"></div>
+                    <div class="pager" id="userPager"></div>
+                </section>
+            </section>
+        </div>
+    </main>
+</div>
+
+<div class="settings-pop hidden" id="settingsPop" role="dialog" aria-label="当前账号">
+    <h4>当前账号</h4>
+    <div class="account-row"><span>账号</span><b id="accountUser">—</b></div>
+    <div class="account-row"><span>租户</span><b id="accountTenant">—</b></div>
+    <div class="account-row"><span>角色</span><b id="accountRole">—</b></div>
+    <div class="settings-actions">
+        <button class="btn ghost small" id="settingsCancel">关闭</button>
+        <button class="btn ghost small danger-text" id="logoutBtn">退出登录</button>
+    </div>
+</div>
+
+<div class="modal-host hidden" id="modalHost">
+    <div class="modal" role="dialog" aria-modal="true">
+        <div class="modal-head">
+            <h3 id="modalTitle">切片预览</h3>
+            <button class="icon-btn" id="modalClose" aria-label="关闭">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<div class="toast-host" id="toastHost" aria-live="polite"></div>
+<script src="/assets/app.js?v=20261215" defer></script>
+</body>
+</html>

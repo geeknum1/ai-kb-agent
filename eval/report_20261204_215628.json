@@ -1,0 +1,2786 @@
+{
+  "generated_at": "2026-12-04T21:56:28",
+  "api_base": "http://127.0.0.1:8080",
+  "total": 100,
+  "answerable": 85,
+  "unanswerable": 15,
+  "errors": 0,
+  "metrics": {
+    "retrieval_hit_rate": 0.9059,
+    "keyword_coverage_avg": 0.8018,
+    "refusal_accuracy": 0.9333,
+    "false_refusal_rate": 0.0824,
+    "overall_accuracy": 0.88,
+    "avg_latency_ms": 735,
+    "avg_tokens": 1180
+  },
+  "details": [
+    {
+      "id": "q001",
+      "type": "answerable",
+      "question": "LangChain4j 中的 AiServices 有什么作用？",
+      "answer": "AiServices 是 LangChain4j 的声明式接口：写个接口就自动绑定模型、工具和记忆【来源：5】。用 AiServices 装配时可接入对话模型、注册工具 Bean、配置聊天记忆、设置系统提示【来源：3】。",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "AiServices 是 LangChain4j 的声明式接口，写一个接口就能自动绑定模型、工具和记忆。",
+      "keywords": [
+        "AiServices",
+        "声明式接口",
+        "绑定模型",
+        "工具",
+        "记忆"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 698,
+      "tokens": 970,
+      "error": ""
+    },
+    {
+      "id": "q002",
+      "type": "answerable",
+      "question": "甲方收到乙方书面退费申请后，最迟应在多少个工作日内支付退费款项？",
+      "answer": "甲方应在收到乙方书面退费申请后20（≤20）个工作日内支付相应退费款项。【来源：1】【来源：2】",
+      "refused": false,
+      "sources": [
+        16,
+        17,
+        16,
+        17,
+        17
+      ],
+      "expected_doc_ids": [
+        16
+      ],
+      "expected_answer": "20个工作日内",
+      "keywords": [
+        "20个工作日",
+        "书面退费申请",
+        "退费款项"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.6666666666666666,
+      "correct": true,
+      "elapsed_ms": 530,
+      "tokens": 1541,
+      "error": ""
+    },
+    {
+      "id": "q003",
+      "type": "answerable",
+      "question": "这段 Maven 依赖配置中，用于集成 Redis 的 Spring Boot starter 的 artifactId 是什么？",
+      "answer": "用于集成 Redis 的 Spring Boot starter 的 artifactId 是 `spring-boot-starter-data-redis`。【来源：1】",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        7,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "spring-boot-starter-data-redis",
+      "keywords": [
+        "Maven",
+        "Redis",
+        "starter",
+        "artifactId"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.75,
+      "correct": true,
+      "elapsed_ms": 743,
+      "tokens": 892,
+      "error": ""
+    },
+    {
+      "id": "q004",
+      "type": "answerable",
+      "question": "在分布式银行转账场景中，如何分别解决并发超扣、重复请求和跨服务一致性问题？",
+      "answer": "根据资料，分布式银行转账采用分层防御，分别解决三类问题：\n\n- **并发超扣**：用数据库条件更新 `UPDATE ... WHERE balance - ? >= 0`【来源：1】。\n- **重复请求**：靠幂等表唯一索引裁决【来源：1】。\n- **跨服务一致性**：用 TCC（核心账务）或本地消息表+MQ（外围）【来源：1】。\n\n三者叠加，再加 T+1 对账兜底【来源：1】。关键点是：锁防“同时”，幂等防“先后”，事务防“扣一半”，互不替代；被问“选加锁还是幂等”时不要二选一，要分维度【来源：1】。",
+      "refused": false,
+      "sources": [
+        7,
+        7,
+        7,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "并发超扣用数据库条件更新（如 UPDATE ... WHERE balance - ? >= 0）；重复请求靠幂等表唯一索引裁决；跨服务一致性用 TCC（核心账务）或本地消息表+MQ（外围），并叠加 T+1 对账兜底。",
+      "keywords": [
+        "条件更新",
+        "幂等表",
+        "TCC",
+        "本地消息表",
+        "对账"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 1236,
+      "tokens": 1245,
+      "error": ""
+    },
+    {
+      "id": "q005",
+      "type": "answerable",
+      "question": "在配置开发环境时，如何设置 Git 的全局用户名和邮箱？",
+      "answer": "配置 Git 全局用户名和邮箱的命令如下：\n\n```bash\ngit config --global user.name \"你的名字\"\ngit config --global user.email \"你的邮箱\"\n```\n\n【来源：1】",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "使用 git config --global user.name \"你的名字\" 和 git config --global user.email \"你的邮箱\" 两条命令进行配置。",
+      "keywords": [
+        "git config",
+        "--global",
+        "user.name",
+        "user.email"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 1138,
+      "tokens": 1019,
+      "error": ""
+    },
+    {
+      "id": "q006",
+      "type": "answerable",
+      "question": "项目中的敏感信息（如 Key、密码）应该放在哪里，并且 application.yml 中只放什么内容？",
+      "answer": "敏感信息（Key、密码）应放在 dev 环境，不提交到 Git；application.yml 只放公共配置与环境切换。【来源：1】",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "敏感信息（Key、密码）放 dev 环境，不提交到 Git；application.yml 只放公共配置与环境切换。",
+      "keywords": [
+        "敏感信息",
+        "dev 环境",
+        "不提交到 Git",
+        "公共配置",
+        "环境切换"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 1118,
+      "tokens": 1079,
+      "error": ""
+    },
+    {
+      "id": "q007",
+      "type": "answerable",
+      "question": "Spring 如何加载 META-INF/spring 下的配置类并决定注册哪些 bean？",
+      "answer": "Spring Boot 启动时由 AutoConfigurationImportSelector 读取 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`，该文件每行一个 @Configuration 类全限定名，逐个经过 @Conditional 判定是否生效，从而决定注册哪些 Bean【来源：1】。",
+      "refused": false,
+      "sources": [
+        7,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "Spring 会加载 META-INF/spring 下的每个配置类，并评估 @Conditional 注解来决定注册哪些 bean。",
+      "keywords": [
+        "配置类",
+        "@Conditional",
+        "bean",
+        "META-INF/spring"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.5,
+      "correct": true,
+      "elapsed_ms": 973,
+      "tokens": 1083,
+      "error": ""
+    },
+    {
+      "id": "q008",
+      "type": "answerable",
+      "question": "线下课程开课后，学员每个季度缺课累计超过3个课时会怎样处理？",
+      "answer": "线下课程开课后，每个季度学员缺课累计最多不得超过3个课时；超过该限额的缺课，视为学员已放弃，相应课时将被扣除，甲方不再安排任何形式的补偿。【来源：2】【来源：3】",
+      "refused": false,
+      "sources": [
+        16,
+        17,
+        16,
+        17,
+        16
+      ],
+      "expected_doc_ids": [
+        17
+      ],
+      "expected_answer": "超过限额的缺课视为学员已放弃，相应课时将被扣除，甲方不再安排任何形式的补偿。",
+      "keywords": [
+        "缺课",
+        "3个课时",
+        "课时扣除",
+        "放弃",
+        "无补偿"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.6,
+      "correct": true,
+      "elapsed_ms": 666,
+      "tokens": 1467,
+      "error": ""
+    },
+    {
+      "id": "q009",
+      "type": "unanswerable",
+      "question": "汇丰面试专项指南里提到的面试官姓名和联系方式是什么？",
+      "answer": "知识库中未找到相关信息。",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [],
+      "expected_answer": "",
+      "keywords": [],
+      "retrieval_hit": null,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 526,
+      "tokens": 1185,
+      "error": ""
+    },
+    {
+      "id": "q010",
+      "type": "unanswerable",
+      "question": "公司今年新入职员工的平均薪资是多少？",
+      "answer": "知识库中未找到相关信息",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [],
+      "expected_answer": "",
+      "keywords": [],
+      "retrieval_hit": null,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 807,
+      "tokens": 1121,
+      "error": ""
+    },
+    {
+      "id": "q011",
+      "type": "answerable",
+      "question": "这本手册面向哪类开发者，目标是在多长时间内做出什么成果？",
+      "answer": "这本手册面向有 Java 后端基础、想转型 AI 应用落地工程师的开发者，用 30 天（每天 1—2 小时）从零做出一套可写进简历、能对标企业上线标准的项目：企业私有知识库智能问答 + 业务 Agent 助手【来源：1】。",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        7,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "面向有 Java 后端基础、想转型 AI 应用落地工程师的开发者，用 30 天（每天 1—2 小时）从零做出一套可写进简历、能对标企业上线标准的项目：企业私有知识库智能问答 + 业务 Agent 助手。",
+      "keywords": [
+        "Java 后端基础",
+        "AI 应用落地工程师",
+        "30 天",
+        "企业私有知识库",
+        "业务 Agent 助手"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 608,
+      "tokens": 923,
+      "error": ""
+    },
+    {
+      "id": "q012",
+      "type": "answerable",
+      "question": "在支付系统的幂等设计中，Redis setNX 挡板和幂等表唯一索引分别属于哪一层防线？",
+      "answer": "Redis setNX 挡板属于 L1 性能层，幂等表唯一索引属于 L2 安全层。【来源：1】",
+      "refused": false,
+      "sources": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "Redis setNX 挡板属于 L1 性能层，幂等表唯一索引属于 L2 安全层。",
+      "keywords": [
+        "setNX",
+        "L1 性能层",
+        "唯一索引",
+        "L2 安全层"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 739,
+      "tokens": 1174,
+      "error": ""
+    },
+    {
+      "id": "q013",
+      "type": "answerable",
+      "question": "如何定义一个带会话 ID 和用户消息参数、返回文字回答的 AiService 接口？",
+      "answer": "定义一个 AiService 接口，方法接收用户消息（与可选会话 ID），返回文字回答【来源：1】。示例代码如下【来源：1】：\n\n```java\npublic interface KbAgent {\n    String chat(String sessionId, String userMessage);\n}\n```",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "定义一个接口方法，接收会话 ID 和用户消息两个参数，返回 String 类型的文字回答，例如：String chat(String sessionId, String userMessage)。",
+      "keywords": [
+        "AiService",
+        "sessionId",
+        "userMessage",
+        "String"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 608,
+      "tokens": 942,
+      "error": ""
+    },
+    {
+      "id": "q014",
+      "type": "unanswerable",
+      "question": "我们部门下季度的招聘 headcount 计划是怎样的？",
+      "answer": "知识库中未找到相关信息",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [],
+      "expected_answer": "",
+      "keywords": [],
+      "retrieval_hit": null,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 681,
+      "tokens": 914,
+      "error": ""
+    },
+    {
+      "id": "q015",
+      "type": "answerable",
+      "question": "Spring Boot 启动时，AutoConfigurationImportSelector 如何判断自动配置类是否生效？",
+      "answer": "AutoConfigurationImportSelector 启动时读取 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`，每行一个 @Configuration 类全限定名，逐个过 @Conditional 判定是否生效【来源：1】。",
+      "refused": false,
+      "sources": [
+        7,
+        7,
+        7,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "它读取 META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports 文件，每行一个 @Configuration 类全限定名，逐个通过 @Conditional 判定是否生效。",
+      "keywords": [
+        "AutoConfigurationImportSelector",
+        "@Conditional",
+        "自动配置类",
+        "imports 文件"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.5,
+      "correct": true,
+      "elapsed_ms": 803,
+      "tokens": 895,
+      "error": ""
+    },
+    {
+      "id": "q016",
+      "type": "answerable",
+      "question": "支付系统如何保证幂等性？",
+      "answer": "支付系统保证幂等性可参考以下要点：\n\n1. **入口生成全局唯一 requestNo**，并由网关限流（令牌桶）【来源：2】。\n2. **幂等四道防线**：Redis setNX 挡板（L1 性能层）→ 幂等表唯一索引裁决（L2 安全层）→ 三分法响应（处理中/成功/失败）→ 终态封存（失败也不重执行）【来源：2】。\n3. **幂等表写入的线程安全由 InnoDB 唯一索引在存储引擎层保证**：两个线程同时插同一个 requestNo，T1 插入成功持锁、T2 阻塞等待，T1 提交则 T2 收到 DuplicateKeyException，T1 回滚则 T2 自动补位；代码范式为 try-insert-catch-select，不用先 SELECT 判空，前提是占位必须是独立短事务【来源：1】。\n4. **TCC 分支幂等**：同一条命令可能被送达多次，参与者必须自带幂等；同时需处理空回滚与防悬挂，三者都是 participant 侧自我保护机制【来源：5】。\n5. **消息可靠**：Outbox 模式（业务+消息同事务落库）→ 后台投递 RabbitMQ → 消费端 msgId 幂等【来源：2】。",
+      "refused": false,
+      "sources": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "通过四层机制：用Redis setNX做快速过滤，用幂等表的唯一索引作为真正保障，采用处理中、成功或失败的三态响应，以及终态封存确保失败交易不会被重新执行。",
+      "keywords": [
+        "Redis setNX",
+        "唯一索引",
+        "三态响应",
+        "终态封存"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.75,
+      "correct": true,
+      "elapsed_ms": 1582,
+      "tokens": 1265,
+      "error": ""
+    },
+    {
+      "id": "q017",
+      "type": "unanswerable",
+      "question": "我们公司上个月在华东区的销售额是多少？",
+      "answer": "知识库中未找到相关信息",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [],
+      "expected_answer": "",
+      "keywords": [],
+      "retrieval_hit": null,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 428,
+      "tokens": 1269,
+      "error": ""
+    },
+    {
+      "id": "q018",
+      "type": "answerable",
+      "question": "在面试中被问到“为什么选择汇丰银行”时，可以给出哪三个理由？",
+      "answer": "知识库中未找到相关信息",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "第一，汇丰的技术栈（Java、Spring Boot、微服务）与我的经验匹配；第二，我希望参与全球规模的系统，尤其是跨境支付；第三，我认同汇丰对协作的重视。",
+      "keywords": [
+        "技术栈",
+        "跨境支付",
+        "全球规模",
+        "协作"
+      ],
+      "retrieval_hit": false,
+      "keyword_coverage": 0.0,
+      "correct": false,
+      "elapsed_ms": 648,
+      "tokens": 989,
+      "error": ""
+    },
+    {
+      "id": "q019",
+      "type": "answerable",
+      "question": "在准备汇丰银行的面试时，应该向HR询问什么问题来确认面试语言？",
+      "answer": "应问 HR：“Will the interview be conducted in English, or mixed?”【来源：3】",
+      "refused": false,
+      "sources": [
+        7,
+        7,
+        7,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "可以问HR：\"Will the interview be conducted in English, or mixed?\"，以确认面试是全程英文还是中英混合。",
+      "keywords": [
+        "面试语言",
+        "HR",
+        "英文",
+        "中英混合"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.25,
+      "correct": false,
+      "elapsed_ms": 614,
+      "tokens": 1019,
+      "error": ""
+    },
+    {
+      "id": "q020",
+      "type": "answerable",
+      "question": "在 common 包中，统一返回体 Result<T> 包含哪几个字段？",
+      "answer": "统一返回体 Result<T> 包含 code、message、data 三个字段。【来源：1】",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "包含 code、message、data 三个字段。",
+      "keywords": [
+        "Result",
+        "code",
+        "message",
+        "data"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 559,
+      "tokens": 925,
+      "error": ""
+    },
+    {
+      "id": "q021",
+      "type": "unanswerable",
+      "question": "XXL_174_0.jpg 这张图片展示的是什么产品，售价多少？",
+      "answer": "知识库中未找到相关信息",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [],
+      "expected_answer": "",
+      "keywords": [],
+      "retrieval_hit": null,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 473,
+      "tokens": 1132,
+      "error": ""
+    },
+    {
+      "id": "q022",
+      "type": "answerable",
+      "question": "甲方在培训场所安全管理方面需要做好哪些工作？",
+      "answer": "根据资料，甲方在培训场所安全管理方面需要做好以下工作：\n\n1. 做好消防、抗震、食品、公共卫生等安全管理，配备安全技术防范系统，建立健全安全管理制度和应急预警处理机制，防范各类安全责任事故发生【来源：1】【来源：3】。\n2. 每次培训课程结束后，确保学员被乙方安全接走，双方另有约定的除外【来源：1】【来源：3】。\n3. 如使用校车接送培训学员，须按《校车安全管理条例》管理，审批时须提供校车使用许可【来源：1】【来源：3】。",
+      "refused": false,
+      "sources": [
+        16,
+        17,
+        17,
+        16,
+        17
+      ],
+      "expected_doc_ids": [
+        17
+      ],
+      "expected_answer": "甲方应做好消防、抗震、食品、公共卫生等安全管理。",
+      "keywords": [
+        "消防",
+        "抗震",
+        "食品",
+        "公共卫生",
+        "安全管理"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 1043,
+      "tokens": 1507,
+      "error": ""
+    },
+    {
+      "id": "q023",
+      "type": "answerable",
+      "question": "皮影戏是如何在舞台上形成影子的？",
+      "answer": "根据资料，皮影戏是人们在白色屏幕后面操纵木偶，灯光照在木偶上形成影子【来源：1】。",
+      "refused": false,
+      "sources": [
+        14,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        14
+      ],
+      "expected_answer": "人们在白色屏幕后面操纵木偶，灯光照在木偶上形成影子。",
+      "keywords": [
+        "白色屏幕",
+        "木偶",
+        "灯光",
+        "影子"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 926,
+      "tokens": 642,
+      "error": ""
+    },
+    {
+      "id": "q024",
+      "type": "answerable",
+      "question": "这位Java开发者最引以为豪的项目是什么？",
+      "answer": "知识库中未找到相关信息。",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "他主导了支付处理模块的重新设计，使吞吐量提升了40%，并通过幂等框架消除了重复交易。",
+      "keywords": [
+        "支付处理模块",
+        "吞吐量提升40%",
+        "幂等框架",
+        "重复交易"
+      ],
+      "retrieval_hit": false,
+      "keyword_coverage": 0.0,
+      "correct": false,
+      "elapsed_ms": 696,
+      "tokens": 718,
+      "error": ""
+    },
+    {
+      "id": "q025",
+      "type": "answerable",
+      "question": "在“请求级终态封存”模型中，用户想重新发起一笔失败的转账时应该怎么做？",
+      "answer": "用户想重新发起时，应重新发起新 requestNo、新订单，而不是用同号重试；失败的转账单是终态永久保留【来源：1】。",
+      "refused": false,
+      "sources": [
+        7,
+        7,
+        7,
+        7,
+        1
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "用户需要重新发起一笔新请求，使用新的 requestNo 和新订单，而不是用同一个 requestNo 重试。",
+      "keywords": [
+        "重新发起",
+        "新 requestNo",
+        "新订单",
+        "失败转账"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.75,
+      "correct": true,
+      "elapsed_ms": 666,
+      "tokens": 1223,
+      "error": ""
+    },
+    {
+      "id": "q026",
+      "type": "answerable",
+      "question": "在基于 LangChain4j AiServices 的工具调用方案中，如何防止模型调用失控并保证调用可追溯？",
+      "answer": "根据资料，防止模型调用失控并保证调用可追溯的做法包括：\n\n- 限制工具调用轮次上限，防止模型在工具间反复横跳；超时或超限后降级回答【来源：3】。\n- 执行前做权限拦截与脱敏，调用全链路落日志；并限制轮次和超时防止失控【来源：2】。\n- 无权访问的工具/数据被拦截，调用有完整日志可追溯【来源：2】。\n- 全链路日志带请求 ID，可追溯一次问答经过了哪些步骤【来源：5】。\n- 大模型调用有超时、重试、熔断、降级；异常场景有兜底回答，不直接把堆栈抛给用户【来源：5】。",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "通过限制轮次和超时防止失控；执行前做权限拦截与脱敏，调用全链路落日志，使调用有完整日志可追溯。",
+      "keywords": [
+        "限制轮次",
+        "超时",
+        "权限拦截",
+        "脱敏",
+        "全链路日志"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 1015,
+      "tokens": 1313,
+      "error": ""
+    },
+    {
+      "id": "q027",
+      "type": "answerable",
+      "question": "在 Docker Compose 配置中，MySQL 服务映射到宿主机的哪个端口？",
+      "answer": "知识库中未找到相关信息。",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "3306:3306",
+      "keywords": [
+        "MySQL",
+        "端口映射",
+        "3306"
+      ],
+      "retrieval_hit": false,
+      "keyword_coverage": 0.0,
+      "correct": false,
+      "elapsed_ms": 490,
+      "tokens": 888,
+      "error": ""
+    },
+    {
+      "id": "q028",
+      "type": "answerable",
+      "question": "在项目结构中，负责文档、切片、向量化、检索的模块是哪个目录？",
+      "answer": "负责文档、切片、向量化、检索的模块是 `rag` 目录。【来源：1】",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "rag 目录",
+      "keywords": [
+        "rag",
+        "文档",
+        "切片",
+        "向量化",
+        "检索"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 439,
+      "tokens": 1211,
+      "error": ""
+    },
+    {
+      "id": "q029",
+      "type": "unanswerable",
+      "question": "《企业级 AI 应用落地实战》手册里第 18 天的具体任务安排是什么？",
+      "answer": "知识库中未找到相关信息。",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [],
+      "expected_answer": "",
+      "keywords": [],
+      "retrieval_hit": null,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 549,
+      "tokens": 724,
+      "error": ""
+    },
+    {
+      "id": "q030",
+      "type": "answerable",
+      "question": "该培训机构的实际授课地点在哪里？",
+      "answer": "根据资料[1]，实际授课地点为黄埔区开创大道1928号120-124房（萝岗锐丰中心西南面）【来源：1】；根据资料[2]，实际授课地点为天河区中山大道158号东方新世界会所1楼【来源：2】。",
+      "refused": false,
+      "sources": [
+        16,
+        17,
+        16,
+        16,
+        16
+      ],
+      "expected_doc_ids": [
+        16
+      ],
+      "expected_answer": "黄埔区开创大道1928号120-124房（萝岗锐丰中心西南面）",
+      "keywords": [
+        "黄埔区",
+        "开创大道1928号",
+        "萝岗锐丰中心"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 767,
+      "tokens": 1475,
+      "error": ""
+    },
+    {
+      "id": "q031",
+      "type": "answerable",
+      "question": "未经乙方书面同意，甲方是否可以将合同约定的培训服务转让给第三方？",
+      "answer": "不可以。未经乙方书面同意，甲方不得将本合同约定的培训服务转让给第三方，也不得擅自将学员转交给第三方机构进行培训【来源：1】【来源：2】【来源：3】。",
+      "refused": false,
+      "sources": [
+        16,
+        17,
+        17,
+        16,
+        17
+      ],
+      "expected_doc_ids": [
+        16
+      ],
+      "expected_answer": "不可以。未经乙方书面同意，甲方不得将本合同约定的培训服务转让给第三方，也不得擅自将学员转交给第三方机构进行培训。",
+      "keywords": [
+        "书面同意",
+        "不得转让",
+        "第三方",
+        "培训服务"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.75,
+      "correct": true,
+      "elapsed_ms": 583,
+      "tokens": 1472,
+      "error": ""
+    },
+    {
+      "id": "q032",
+      "type": "answerable",
+      "question": "在描述自己犯过的错误时，说话者提到自己曾因缺少什么而导致预发布环境出现重复交易？",
+      "answer": "知识库中未找到相关信息。",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "充分的集成测试",
+      "keywords": [
+        "集成测试",
+        "重复交易",
+        "预发布环境"
+      ],
+      "retrieval_hit": false,
+      "keyword_coverage": 0.0,
+      "correct": false,
+      "elapsed_ms": 600,
+      "tokens": 1023,
+      "error": ""
+    },
+    {
+      "id": "q033",
+      "type": "answerable",
+      "question": "这份合同可以通过哪些方式签署生效？",
+      "answer": "根据资料，合同可以通过以下方式签署生效：\n\n1. 甲方盖章、乙方签字，或双方采用合法有效的电子签名方式签署，合同自签署之日起生效【来源：1】【来源：2】。\n2. 除上述签名/盖章生效方式外，也可以由乙方通过英孚小程序审阅本合同并通过打勾确认的方式进行签署生效，具有法律效力【来源：1】【来源：2】【来源：3】。",
+      "refused": false,
+      "sources": [
+        17,
+        16,
+        17,
+        16,
+        16
+      ],
+      "expected_doc_ids": [
+        17
+      ],
+      "expected_answer": "自甲方盖章乙方签字，或双方采用合法有效的电子签名方式签署之日起生效；乙方也可通过英孚小程序审阅合同并打勾确认的方式签署生效，具有法律效力。",
+      "keywords": [
+        "盖章签字",
+        "电子签名",
+        "英孚小程序",
+        "打勾确认",
+        "法律效力"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.8,
+      "correct": true,
+      "elapsed_ms": 884,
+      "tokens": 1402,
+      "error": ""
+    },
+    {
+      "id": "q034",
+      "type": "answerable",
+      "question": "该培训合同中学员的出生日期是什么？",
+      "answer": "资料中涉及两名学员：陈一辰的出生日期为2022年08月30日【来源：1】；沐丞 邱的出生日期为2017年04月11日【来源：2】。",
+      "refused": false,
+      "sources": [
+        17,
+        16,
+        17,
+        16,
+        16
+      ],
+      "expected_doc_ids": [
+        17
+      ],
+      "expected_answer": "2022年08月30日",
+      "keywords": [
+        "出生日期",
+        "学员",
+        "2022年"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 733,
+      "tokens": 1410,
+      "error": ""
+    },
+    {
+      "id": "q035",
+      "type": "answerable",
+      "question": "用 Spring Initializr 生成工程时，Group、Artifact、Java 版本和 Spring Boot 版本分别应该填什么？",
+      "answer": "Group 填 com.example，Artifact 填 ai-kb-agent，Java 17，Spring Boot 3.5.x。【来源：1】",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        7,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "Group 填 com.example，Artifact 填 ai-kb-agent，Java 17，Spring Boot 3.5.x。",
+      "keywords": [
+        "com.example",
+        "ai-kb-agent",
+        "Java 17",
+        "Spring Boot 3.5.x"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 689,
+      "tokens": 847,
+      "error": ""
+    },
+    {
+      "id": "q036",
+      "type": "unanswerable",
+      "question": "公司差旅报销制度中，一线城市住宿标准每天上限是多少？",
+      "answer": "知识库中未找到相关信息",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [],
+      "expected_answer": "",
+      "keywords": [],
+      "retrieval_hit": null,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 595,
+      "tokens": 1125,
+      "error": ""
+    },
+    {
+      "id": "q037",
+      "type": "answerable",
+      "question": "按课时收费的培训，每科一次性收取费用有什么限制？",
+      "answer": "按课时收费的，每科不得一次性收取超过60课时的费用，且不超过3个月。【来源：1】【来源：2】",
+      "refused": false,
+      "sources": [
+        16,
+        17,
+        16,
+        16,
+        16
+      ],
+      "expected_doc_ids": [
+        16
+      ],
+      "expected_answer": "每科不得一次性收取超过60课时的费用，且不超过3个月。",
+      "keywords": [
+        "60课时",
+        "3个月",
+        "一次性收费"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.6666666666666666,
+      "correct": true,
+      "elapsed_ms": 699,
+      "tokens": 1411,
+      "error": ""
+    },
+    {
+      "id": "q038",
+      "type": "answerable",
+      "question": "英孚青少儿英语的学员可以在什么范围内转班和转中心？",
+      "answer": "学员可以在同一城市的英孚青少儿英语培训中心之间进行转班和转中心。【来源：1】【来源：2】",
+      "refused": false,
+      "sources": [
+        16,
+        17,
+        17,
+        16,
+        16
+      ],
+      "expected_doc_ids": [
+        17
+      ],
+      "expected_answer": "学员可以在同一城市的英孚青少儿英语培训中心之间进行转班和转中心，但能否成功取决于目标班级和中心是否有名额及是否符合学员的上课时间要求。",
+      "keywords": [
+        "同一城市",
+        "转班",
+        "转中心",
+        "名额",
+        "上课时间"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.6,
+      "correct": true,
+      "elapsed_ms": 523,
+      "tokens": 1426,
+      "error": ""
+    },
+    {
+      "id": "q039",
+      "type": "answerable",
+      "question": "如何防止缓存穿透？",
+      "answer": "防止缓存穿透的方法是：对查不存在的 key，采用空值缓存（短 TTL）加布隆过滤器。【来源：1】",
+      "refused": false,
+      "sources": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "可以缓存空值并设置较短的过期时间，同时使用布隆过滤器拒绝查询数据库中肯定不存在的键。",
+      "keywords": [
+        "缓存空值",
+        "短TTL",
+        "布隆过滤器",
+        "缓存穿透"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.5,
+      "correct": true,
+      "elapsed_ms": 640,
+      "tokens": 1056,
+      "error": ""
+    },
+    {
+      "id": "q040",
+      "type": "answerable",
+      "question": "培训机构线下培训的结束时间最晚是几点？",
+      "answer": "培训机构线下培训的结束时间不得晚于20:30。【来源：1】",
+      "refused": false,
+      "sources": [
+        16,
+        16,
+        16,
+        17,
+        16
+      ],
+      "expected_doc_ids": [
+        16
+      ],
+      "expected_answer": "线下培训结束时间不得晚于20:30。",
+      "keywords": [
+        "线下培训",
+        "20:30",
+        "结束时间"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 524,
+      "tokens": 1432,
+      "error": ""
+    },
+    {
+      "id": "q041",
+      "type": "answerable",
+      "question": "家长或学员在未经英孚书面许可的情况下，不得对软件应用程序进行哪些操作？",
+      "answer": "根据资料，未经英孚或其许可人和/或关联方书面许可，家长/学员不得：（a）以任何方式公布、分发、再许可、翻译、翻录或复制上述任何材料，或将该等材料披露给他人；（b）逆向开发、反译、反汇编、修改或者基于培训活动的部分或全部内容创作衍生作品；（c）规避英孚、其许可人或第三方为保护通过英孚的网络平台可以获得的内容而使用的任何技术；（d）出租或者租赁与培训活动或材料有关的任何部分；（e）向任何人披露学员的密码或者使用任何其他人的用户名和密码。【来源：1】",
+      "refused": false,
+      "sources": [
+        16,
+        16,
+        17,
+        16,
+        16
+      ],
+      "expected_doc_ids": [
+        16
+      ],
+      "expected_answer": "不得逆向开发、反译、反汇编、修改或者基于培训活动的部分或全部内容创作衍生作品。",
+      "keywords": [
+        "逆向开发",
+        "反译",
+        "反汇编",
+        "修改",
+        "衍生作品"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 949,
+      "tokens": 1565,
+      "error": ""
+    },
+    {
+      "id": "q042",
+      "type": "answerable",
+      "question": "在面试中问“团队目前面临的最大技术挑战是什么”这类反问，为什么被认为是一个好问题？",
+      "answer": "问“团队目前面临的最大技术挑战是什么”这类反问，好在于能把对话引向技术深度，顺便展示你能帮上忙【来源：1】。",
+      "refused": false,
+      "sources": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "因为它能把对话引向技术深度，顺便展示你能帮上忙。",
+      "keywords": [
+        "技术挑战",
+        "技术深度",
+        "帮上忙"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 559,
+      "tokens": 1014,
+      "error": ""
+    },
+    {
+      "id": "q043",
+      "type": "answerable",
+      "question": "如何让其他人按照文档在干净环境中一键复现该系统的部署？",
+      "answer": "要让其他人按文档在干净环境中一键复现部署，需要：把应用本身也做成镜像（Dockerfile：JDK17 基础镜像 + 打包 jar），并在 compose 里编排应用与所有依赖【来源：1】；整理 README，包含环境要求、启动命令、配置项说明、默认账号、常见问题，让别人按文档能一键复现【来源：1】；在干净环境（或服务器）验证：clone 仓库 → 配好模型 Key → compose up -d → 系统可访问【来源：1】。构建与启动命令为 `mvn clean package -DskipTests` 和 `docker compose up -d --build`【来源：1】。第 29 天的过关标志是“干净环境一键拉起可访问”【来源：2】。",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "整理 README，写明环境要求、启动命令、配置项说明、默认账号和常见问题；在干净环境或服务器上验证：clone 仓库、配好模型 Key、执行 docker compose up -d，确认系统可访问。",
+      "keywords": [
+        "README",
+        "环境要求",
+        "模型 Key",
+        "docker compose up",
+        "一键复现"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 1073,
+      "tokens": 1284,
+      "error": ""
+    },
+    {
+      "id": "q044",
+      "type": "answerable",
+      "question": "当检索切片、历史消息和系统提示的总 token 超过模型窗口上限时，应该按什么原则裁剪？",
+      "answer": "超长时应按优先级裁剪，优先保留系统提示与最新问题。【来源：1】",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "按优先级裁剪，优先保留系统提示与最新问题。",
+      "keywords": [
+        "优先级裁剪",
+        "系统提示",
+        "最新问题",
+        "token上限"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.75,
+      "correct": true,
+      "elapsed_ms": 552,
+      "tokens": 1192,
+      "error": ""
+    },
+    {
+      "id": "q045",
+      "type": "answerable",
+      "question": "这段自我介绍中，说话者希望在全球范围内构建什么？",
+      "answer": "说话者希望在全球范围内构建银行系统（banking systems at global scale）。【来源：3】【来源：4】",
+      "refused": false,
+      "sources": [
+        7,
+        16,
+        7,
+        7,
+        7
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "银行系统（banking systems）",
+      "keywords": [
+        "银行系统",
+        "全球范围",
+        "构建"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 866,
+      "tokens": 953,
+      "error": ""
+    },
+    {
+      "id": "q046",
+      "type": "answerable",
+      "question": "乙方所报班次低于最低开班人数不能开班时，甲方应如何处理已缴费用？",
+      "answer": "乙方所报班次低于最低开班人数不能开班的，甲方应退还乙方已缴付的全部费用。【来源：1】【来源：2】",
+      "refused": false,
+      "sources": [
+        17,
+        16,
+        17,
+        17,
+        16
+      ],
+      "expected_doc_ids": [
+        17
+      ],
+      "expected_answer": "甲方应退还乙方已缴付的全部费用。",
+      "keywords": [
+        "退还",
+        "全部费用",
+        "最低开班人数"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 660,
+      "tokens": 1542,
+      "error": ""
+    },
+    {
+      "id": "q047",
+      "type": "unanswerable",
+      "question": "竞争对手最近发布的新产品定价策略是什么？",
+      "answer": "知识库中未找到相关信息",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [],
+      "expected_answer": "",
+      "keywords": [],
+      "retrieval_hit": null,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 505,
+      "tokens": 984,
+      "error": ""
+    },
+    {
+      "id": "q048",
+      "type": "answerable",
+      "question": "使用支持 OpenAI 兼容协议的服务商时，需要记录哪三样东西，并额外确认什么模型名？",
+      "answer": "需要记录三样东西：base-url（接口地址）、api-key、对话模型名；同时确认该服务商提供的 Embedding 模型名。【来源：1】",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "需要记录 base-url（接口地址）、api-key、对话模型名，同时确认该服务商提供的 Embedding 模型名。",
+      "keywords": [
+        "base-url",
+        "api-key",
+        "对话模型名",
+        "Embedding 模型名"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 954,
+      "tokens": 1088,
+      "error": ""
+    },
+    {
+      "id": "q049",
+      "type": "answerable",
+      "question": "基于 LangChain4j AiServices 编写工具方法时，需要给出哪些内容以及权限校验应放在哪里？",
+      "answer": "基于 LangChain4j AiServices 编写工具方法时，需要给出：@Tool 注解、方法说明、参数说明、返回格式，以及必要的权限校验位置【来源：1】。工具描述写得越清楚，模型越会正确调用【来源：2】。\n\n权限校验应放在工具执行前：校验当前用户是否有权查该单据/该类数据，无权则拒绝并记录，不把敏感数据返回给模型【来源：4】。",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "需要给出 @Tool 注解、方法说明、参数说明、返回格式，以及必要的权限校验位置。",
+      "keywords": [
+        "@Tool注解",
+        "方法说明",
+        "参数说明",
+        "返回格式",
+        "权限校验"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.8,
+      "correct": true,
+      "elapsed_ms": 1118,
+      "tokens": 1066,
+      "error": ""
+    },
+    {
+      "id": "q050",
+      "type": "answerable",
+      "question": "面试中英语方面需要做哪些准备？",
+      "answer": "根据资料，面试中英语方面需要做的准备包括：\n\n1. **按面试官来源确定语言策略**：技术面（大陆面试官）为英文自我介绍1分钟+中文技术深挖；技术面（香港/外籍）为全英文；系统设计面以中文为主、术语用英文；终面（manager）英文占比最高，按全英文准备，至少保证开场与反问用英文；HR面仅自我介绍要求英文【来源：1】。\n\n2. **提前摸清面试官来源**：问HR \"Will the interview be conducted in English, or mixed?\"，因为大陆面试官中文为主、香港/外籍全英文，准备方向完全不同【来源：2】。\n\n3. **英文自我介绍背熟**：准备90秒逐字稿，练到脱稿不卡【来源：2】；开场英文自我介绍1分钟，不要拖到10分钟【来源：5】。\n\n4. **准备英文卡壳话术**：可说 \"Would it be okay if I explain this part in Chinese to be more precise? I'll summarize the key points in English at the end.\"，不要说 \"My English is poor\"【来源：3】。\n\n5. **反问环节至少一个问题用英文问**，这是最省力的英语达标证明【来源：3】。\n\n6. **准备英文结束语及感谢邮件**：如面试结束语 \"Thank you for your time today. I really enjoyed our conversation, especially the discussion about [某个聊过的技术点]. I'm very interested in the role and would love to continue the process.\"【来源：4】。",
+      "refused": false,
+      "sources": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "expected_doc_ids": [
+        3
+      ],
+      "expected_answer": "要花点时间把简历读熟，最好能背出来，特别是项目的英语介绍。",
+      "keywords": [
+        "简历读熟",
+        "背出来",
+        "项目英语介绍"
+      ],
+      "retrieval_hit": false,
+      "keyword_coverage": 0.0,
+      "correct": false,
+      "elapsed_ms": 2380,
+      "tokens": 1387,
+      "error": ""
+    },
+    {
+      "id": "q051",
+      "type": "answerable",
+      "question": "第 26 天安排了什么内容？",
+      "answer": "第 26 天安排的是 requestId 全链路日志，目标是凭 ID 还原一次问答链路。【来源：3】",
+      "refused": false,
+      "sources": [
+        16,
+        1,
+        1,
+        7,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "requestId 全链路日志，可凭 ID 还原一次问答链路。",
+      "keywords": [
+        "requestId",
+        "全链路日志",
+        "问答链路"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 537,
+      "tokens": 1212,
+      "error": ""
+    },
+    {
+      "id": "q052",
+      "type": "unanswerable",
+      "question": "皮影戏.docx 这份文档的作者和最后修改时间是什么？",
+      "answer": "知识库中未找到相关信息",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [],
+      "expected_answer": "",
+      "keywords": [],
+      "retrieval_hit": null,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 650,
+      "tokens": 982,
+      "error": ""
+    },
+    {
+      "id": "q053",
+      "type": "answerable",
+      "question": "当问答系统出现问题时，如何还原一次问答的完整链路？",
+      "answer": "凭 requestId 可还原一次问答的完整链路：检索了什么、调了什么工具、模型返回了什么【来源：1】。每个请求生成唯一 requestId，贯穿接口、检索、工具调用、模型调用日志【来源：1】。",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "凭 requestId 可以还原一次问答的完整链路，包括检索了什么、调了什么工具、模型返回了什么。",
+      "keywords": [
+        "requestId",
+        "完整链路",
+        "检索",
+        "工具调用",
+        "模型返回"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 1033,
+      "tokens": 1282,
+      "error": ""
+    },
+    {
+      "id": "q054",
+      "type": "unanswerable",
+      "question": "EF-Contract-沐丞 邱-C-0011760814(1).pdf 这份合同里约定的付款账期是多久？",
+      "answer": "知识库中未找到相关信息。",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [],
+      "expected_answer": "",
+      "keywords": [],
+      "retrieval_hit": null,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 443,
+      "tokens": 1369,
+      "error": ""
+    },
+    {
+      "id": "q055",
+      "type": "answerable",
+      "question": "这段 Java 代码中，chunk 方法如何根据 size 和 overlap 参数把文本切分成多个片段？",
+      "answer": "chunk 方法用 while 循环从 start=0 开始，每次取 `end = Math.min(start + size, text.length())`，截取 `text.substring(start, end)` 作为一个片段加入列表；随后令 `start = end - overlap`，即下一片段从上一片段末尾回退 overlap 个字符处开始，从而在相邻片段间保留重叠；当 `start <= 0` 时跳出循环【来源：1】。",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "方法从 start=0 开始，每次取从 start 到 min(start+size, 文本长度) 的子串加入结果列表，然后把 start 更新为 end-overlap，继续循环直到 start 不小于文本长度；若 start 小于等于 0 则提前结束。",
+      "keywords": [
+        "chunk",
+        "size",
+        "overlap",
+        "substring",
+        "start"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 1306,
+      "tokens": 1091,
+      "error": ""
+    },
+    {
+      "id": "q056",
+      "type": "answerable",
+      "question": "甲方在合同中不得将培训服务转让给第三方，也不得擅自将学员转交给第三方机构进行培训，这一规定体现了什么？",
+      "answer": "该规定体现了对学员权益的保护：未经乙方书面同意，甲方不得转让培训服务或擅自将学员转交第三方机构培训【来源：2】【来源：3】；若甲方违反，乙方有权要求解除合同、退还剩余培训费并主张违约金【来源：4】【来源：5】。",
+      "refused": false,
+      "sources": [
+        17,
+        17,
+        16,
+        17,
+        16
+      ],
+      "expected_doc_ids": [
+        17
+      ],
+      "expected_answer": "甲方不得将本合同约定的培训服务转让给第三方，不得擅自将学员转交给第三方机构进行培训。",
+      "keywords": [
+        "培训服务",
+        "转让",
+        "第三方",
+        "学员转交"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 808,
+      "tokens": 1505,
+      "error": ""
+    },
+    {
+      "id": "q057",
+      "type": "answerable",
+      "question": "当一个问题需要先查单据再根据结果查规则时，Agent 应如何完成这类多步验证场景？",
+      "answer": "Agent 应能连续发起多次工具调用，先查单据、再根据结果查规则，最后把结果汇总成自然语言回答【来源：1】。同时需检查工具入参是否由模型正确抽取（编号、日期等），抽取失败时给出清晰的追问或错误提示【来源：1】；并限制工具调用轮次上限，防止模型在工具间反复横跳，超时或超限后降级回答【来源：1】。",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "Agent 能连续发起多次工具调用，最后把结果汇总成自然语言回答。",
+      "keywords": [
+        "连续多次",
+        "工具调用",
+        "汇总",
+        "自然语言回答"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.75,
+      "correct": true,
+      "elapsed_ms": 764,
+      "tokens": 1049,
+      "error": ""
+    },
+    {
+      "id": "q058",
+      "type": "answerable",
+      "question": "第二十届ABC青少年英语口语应用能力展示活动广东地区初选中成绩优异的学生，接下来晋级到什么环节？",
+      "answer": "根据资料，在第二十届ABC青少年英语口语应用能力展示活动广东地区初选中成绩优异的学生，成功晋级省级决选。【来源：1】",
+      "refused": false,
+      "sources": [
+        13,
+        7,
+        7,
+        16,
+        17
+      ],
+      "expected_doc_ids": [
+        13
+      ],
+      "expected_answer": "省级决选",
+      "keywords": [
+        "省级决选",
+        "初选",
+        "晋级"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 578,
+      "tokens": 1065,
+      "error": ""
+    },
+    {
+      "id": "q059",
+      "type": "answerable",
+      "question": "这份培训服务合同的示范文本是由哪些部门制定的？",
+      "answer": "这份培训服务合同的示范文本由教育部、市场监管总局制定。【来源：1】【来源：2】",
+      "refused": false,
+      "sources": [
+        17,
+        16,
+        16,
+        17,
+        16
+      ],
+      "expected_doc_ids": [
+        16
+      ],
+      "expected_answer": "教育部、市场监管总局",
+      "keywords": [
+        "教育部",
+        "市场监管总局",
+        "制定部门"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.6666666666666666,
+      "correct": true,
+      "elapsed_ms": 529,
+      "tokens": 1393,
+      "error": ""
+    },
+    {
+      "id": "q060",
+      "type": "answerable",
+      "question": "线下课程中，学员开课后每个季度缺课累计最多不得超过多少课时？",
+      "answer": "线下课程中，开课后每个季度学员缺课累计最多不得超过3个课时。【来源：1】【来源：2】【来源：3】",
+      "refused": false,
+      "sources": [
+        16,
+        17,
+        16,
+        17,
+        16
+      ],
+      "expected_doc_ids": [
+        16
+      ],
+      "expected_answer": "每个季度学员缺课累计最多不得超过3个课时。",
+      "keywords": [
+        "线下课程",
+        "每个季度",
+        "3个课时",
+        "缺课"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 507,
+      "tokens": 1426,
+      "error": ""
+    },
+    {
+      "id": "q061",
+      "type": "answerable",
+      "question": "该培训合同的培训费用合计是多少元？",
+      "answer": "根据资料，沐丞邱的合同培训费用合计为6400元【来源：1】；陈一辰的合同培训费用合计为23588元【来源：2】。",
+      "refused": false,
+      "sources": [
+        16,
+        17,
+        17,
+        17,
+        16
+      ],
+      "expected_doc_ids": [
+        17
+      ],
+      "expected_answer": "23588元",
+      "keywords": [
+        "培训费用",
+        "23588元",
+        "合计"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 774,
+      "tokens": 1451,
+      "error": ""
+    },
+    {
+      "id": "q062",
+      "type": "answerable",
+      "question": "在分布式事务中，参与者需要具备哪三种自我保护机制？",
+      "answer": "分布式事务中参与者需要具备的三种自我保护机制是：分支幂等（同一条命令可能被送达多次，参与者必须自带幂等）、空回滚（Try 未执行但收到 Cancel，必须能识别并直接返回成功）、防悬挂（Cancel 先于 Try 到达，Try 到达时必须拒绝）。【来源：1】",
+      "refused": false,
+      "sources": [
+        7,
+        7,
+        16,
+        16,
+        16
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "分支幂等、空回滚、防悬挂。",
+      "keywords": [
+        "分支幂等",
+        "空回滚",
+        "防悬挂",
+        "参与者"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 711,
+      "tokens": 1255,
+      "error": ""
+    },
+    {
+      "id": "q063",
+      "type": "answerable",
+      "question": "英孚在向境外传输个人信息前，会依据哪些规定要求接收方履行个人信息保护义务？",
+      "answer": "英孚在传输个人信息前，将严格执行《中华人民共和国个人信息保护法》以及英孚《隐私政策》的规定，通过签署协议等方式要求有关接收方切实履行个人信息保护义务，仅就为提供产品和/或服务之目的处理个人信息，不得擅自转移、共享、提供、出售或基于其他目的处理个人信息。【来源：1】",
+      "refused": false,
+      "sources": [
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "expected_doc_ids": [
+        16
+      ],
+      "expected_answer": "将严格执行《中华人民共和国个人信息保护法》以及英孚《隐私政策》的规定，通过签署协议等方式要求有关接收方切实履行个人信息保护义务。",
+      "keywords": [
+        "个人信息保护法",
+        "隐私政策",
+        "签署协议",
+        "保护义务"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 1074,
+      "tokens": 1438,
+      "error": ""
+    },
+    {
+      "id": "q064",
+      "type": "answerable",
+      "question": "在跨账务、额度和资方网关的分布式事务中，采用什么方案保证最终一致性，并解决空回滚、悬挂和分支幂等异常？",
+      "answer": "资料中仅涉及 TCC 三大异常（分支幂等、空回滚、防悬挂）的定义与参与者侧自我保护要求【来源：3】，以及 TCC 中 Confirm 阶段不能用大事务包住远程 RPC、应 RPC 在事务外并仅将“置 SUCCESS + 写 Outbox”同事务提交【来源：5】；另提到跨服务一致性可用 TCC（核心账务）或本地消息表+MQ（外围）【来源：1】。但资料未针对“跨账务、额度和资方网关”这一具体分布式事务场景给出最终一致性方案及对应异常处理方案。\n\n知识库中未找到相关信息",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [
+        3
+      ],
+      "expected_answer": "采用 TCC + 本地消息表（Outbox）最终一致性方案，Try 冻结在贷额度、Confirm 入账、Cancel 解冻，并用状态机 CAS 防并发覆盖，解决空回滚、悬挂、分支幂等三大异常。",
+      "keywords": [
+        "TCC",
+        "本地消息表",
+        "状态机CAS",
+        "最终一致性",
+        "空回滚"
+      ],
+      "retrieval_hit": false,
+      "keyword_coverage": 0.8,
+      "correct": false,
+      "elapsed_ms": 1306,
+      "tokens": 1265,
+      "error": ""
+    },
+    {
+      "id": "q065",
+      "type": "unanswerable",
+      "question": "Screenshot_20261130_221934_com.tencent.mm.jpg 这张截图里聊天记录提到的项目预算是多少？",
+      "answer": "知识库中未找到相关信息。",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [],
+      "expected_answer": "",
+      "keywords": [],
+      "retrieval_hit": null,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 485,
+      "tokens": 775,
+      "error": ""
+    },
+    {
+      "id": "q066",
+      "type": "answerable",
+      "question": "企业知识库入库前，针对重复上传的同一文件应如何处理？",
+      "answer": "针对重复上传的同一文件，应先清掉旧文档的切片再重新入库【来源：1】。重新上传同名/同 ID 文档时，先删旧切片与旧向量，再写入新内容，避免新旧混杂【来源：2】。",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "先清掉旧文档的切片，再重新入库。",
+      "keywords": [
+        "文档级去重",
+        "旧文档切片",
+        "重新入库"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.3333333333333333,
+      "correct": false,
+      "elapsed_ms": 772,
+      "tokens": 1261,
+      "error": ""
+    },
+    {
+      "id": "q067",
+      "type": "answerable",
+      "question": "老师在维持培训活动秩序时，有权采取哪些合理措施来制止家长或学员的不遵守秩序行为？",
+      "answer": "根据资料，老师有权采取合理措施予以制止，包括但不限于暂时没收学员与学习无关的物品、对学员进行思想教育使其认识并改正错误、制止家长的不当行为等。【来源：1】【来源：2】",
+      "refused": false,
+      "sources": [
+        16,
+        16,
+        17,
+        16,
+        17
+      ],
+      "expected_doc_ids": [
+        16
+      ],
+      "expected_answer": "老师有权采取合理措施予以制止，包括但不限于暂时没收学员与学习无关的物品、对学员进行思想教育使其认识并改正错误、制止家长的不当行为等。",
+      "keywords": [
+        "合理措施",
+        "制止",
+        "没收物品",
+        "思想教育",
+        "不当行为"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.8,
+      "correct": true,
+      "elapsed_ms": 619,
+      "tokens": 1473,
+      "error": ""
+    },
+    {
+      "id": "q068",
+      "type": "answerable",
+      "question": "把真实后端能力封装成工具类时，需要在方法上加什么注解，并写清哪些说明？",
+      "answer": "需要在方法上加 @Tool 注解，并写清方法说明与参数说明【来源：1】。",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "在方法上加 @Tool 注解，并写清方法说明与参数说明。",
+      "keywords": [
+        "@Tool",
+        "方法说明",
+        "参数说明",
+        "工具类"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.75,
+      "correct": true,
+      "elapsed_ms": 412,
+      "tokens": 1056,
+      "error": ""
+    },
+    {
+      "id": "q069",
+      "type": "answerable",
+      "question": "英孚在什么情况下可能对现有培训活动的内容或方式进行改进、升级或变更？",
+      "answer": "根据资料，英孚为向学员提供更优质的服务，可能会不时地对现有培训活动内容和/或方式进行改进、升级或变更，但将提前通知监护人/学员。【来源：1】【来源：2】",
+      "refused": false,
+      "sources": [
+        17,
+        16,
+        16,
+        16,
+        17
+      ],
+      "expected_doc_ids": [
+        16
+      ],
+      "expected_answer": "为向学员提供更优质的服务，英孚可能会不时地对现有培训活动内容和/或方式进行改进、升级或变更，但将提前通知监护人/学员。",
+      "keywords": [
+        "更优质服务",
+        "改进升级变更",
+        "提前通知"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.3333333333333333,
+      "correct": false,
+      "elapsed_ms": 702,
+      "tokens": 1416,
+      "error": ""
+    },
+    {
+      "id": "q070",
+      "type": "unanswerable",
+      "question": "目前公司知识库一共收录了多少份文档？",
+      "answer": "知识库中未找到相关信息。",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [],
+      "expected_answer": "",
+      "keywords": [],
+      "retrieval_hit": null,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 590,
+      "tokens": 1026,
+      "error": ""
+    },
+    {
+      "id": "q071",
+      "type": "answerable",
+      "question": "在技术面试的 Coding 环节，应该按照什么顺序进行？",
+      "answer": "知识库中未找到相关信息。",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "先澄清需求，再说思路，然后写代码，接着讲测试用例和边界，最后分析复杂度。",
+      "keywords": [
+        "澄清需求",
+        "说思路",
+        "写代码",
+        "测试用例",
+        "复杂度"
+      ],
+      "retrieval_hit": false,
+      "keyword_coverage": 0.0,
+      "correct": false,
+      "elapsed_ms": 1304,
+      "tokens": 888,
+      "error": ""
+    },
+    {
+      "id": "q072",
+      "type": "answerable",
+      "question": "购买产品/服务时，机构会收集学员和家长的哪些基本信息？",
+      "answer": "购买产品/服务时，机构会收集学员的姓名、出生日期、身份证号，以及家长的姓名、联系方式等基本信息，以完成培训注册流程，并针对个体情况提供更优质的服务。【来源：1】",
+      "refused": false,
+      "sources": [
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "expected_doc_ids": [
+        16
+      ],
+      "expected_answer": "收集学员的姓名、出生日期、身份证号，以及家长的姓名、联系方式等基本信息。",
+      "keywords": [
+        "姓名",
+        "出生日期",
+        "身份证号",
+        "联系方式"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 616,
+      "tokens": 1415,
+      "error": ""
+    },
+    {
+      "id": "q073",
+      "type": "answerable",
+      "question": "在面试中，如何区分普通选手和落地工程师？",
+      "answer": "普通选手只会「调一次大模型 API 出对话」；落地工程师要能讲清检索链路、幻觉治理、成本与稳定性怎么做。【来源：1】",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        7
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "普通选手只会调一次大模型API出对话；落地工程师要能讲清检索链路、幻觉治理、成本与稳定性怎么做。",
+      "keywords": [
+        "检索链路",
+        "幻觉治理",
+        "成本",
+        "稳定性"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 522,
+      "tokens": 907,
+      "error": ""
+    },
+    {
+      "id": "q074",
+      "type": "answerable",
+      "question": "作为学员的监护人，如果想要求访问、更新、更正或删除学员的个人信息，应通过什么方式联系英孚？",
+      "answer": "作为学员的监护人，有权通过给 compliance.china@ef.cn 邮箱发送邮件的方式联系英孚，要求访问、更新、更正或删除所监护学员的个人信息，或限制英孚对该学员个人信息的使用。【来源：2】",
+      "refused": false,
+      "sources": [
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "expected_doc_ids": [
+        16
+      ],
+      "expected_answer": "通过给compliance.china@ef.cn邮箱发送邮件的方式联系。",
+      "keywords": [
+        "监护人",
+        "compliance.china@ef.cn",
+        "发送邮件",
+        "个人信息"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 886,
+      "tokens": 1424,
+      "error": ""
+    },
+    {
+      "id": "q075",
+      "type": "answerable",
+      "question": "JDK 8 中 HashMap 插入一个键值对时，如果目标桶非空且 key 不相等，新节点会挂在哪里？",
+      "answer": "JDK 8 中，桶非空且 key 不相等时，新节点会挂在链表尾部。【来源：1】",
+      "refused": false,
+      "sources": [
+        7,
+        1,
+        7,
+        7,
+        1
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "挂链表尾部",
+      "keywords": [
+        "链表尾部",
+        "尾插法",
+        "JDK 8"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.6666666666666666,
+      "correct": true,
+      "elapsed_ms": 606,
+      "tokens": 1019,
+      "error": ""
+    },
+    {
+      "id": "q076",
+      "type": "answerable",
+      "question": "校外培训广告不得在哪些场所和平台刊登、播发？",
+      "answer": "校外培训广告不得在主流媒体、新媒体、公共场所、居民区各类广告牌和网络平台等刊登、播发；不得在中小学校、幼儿园内开展商业广告活动；不得利用中小学和幼儿园的教材、教辅材料、练习册、文具、教具、校服、校车等发布或变相发布广告。【来源：1】【来源：2】【来源：3】",
+      "refused": false,
+      "sources": [
+        16,
+        17,
+        16,
+        17,
+        16
+      ],
+      "expected_doc_ids": [
+        16
+      ],
+      "expected_answer": "不得在主流媒体、新媒体、公共场所、居民区各类广告牌和网络平台等刊登、播发。",
+      "keywords": [
+        "主流媒体",
+        "新媒体",
+        "公共场所",
+        "网络平台",
+        "广告牌"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 1030,
+      "tokens": 1465,
+      "error": ""
+    },
+    {
+      "id": "q077",
+      "type": "answerable",
+      "question": "甲方擅自将合同约定的服务转给第三方进行培训，乙方可以要求什么？",
+      "answer": "根据资料，未经乙方书面同意，甲方擅自将本合同约定的服务转给第三方或将学员转交给第三方机构进行培训的，乙方有权要求解除合同，要求甲方退还剩余培训费并支付剩余培训费[0]%金额的违约金。【来源：1】【来源：2】",
+      "refused": false,
+      "sources": [
+        17,
+        16,
+        17,
+        16,
+        17
+      ],
+      "expected_doc_ids": [
+        16
+      ],
+      "expected_answer": "乙方有权要求解除合同，要求甲方退还剩余培训费并支付剩余培训费一定比例金额的违约金。",
+      "keywords": [
+        "解除合同",
+        "退还剩余培训费",
+        "违约金",
+        "擅自转让"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.75,
+      "correct": true,
+      "elapsed_ms": 754,
+      "tokens": 1490,
+      "error": ""
+    },
+    {
+      "id": "q078",
+      "type": "answerable",
+      "question": "培训服务合同的示范文本是由哪些部门制定的？",
+      "answer": "培训服务合同的示范文本由教育部、市场监管总局制定。【来源：1】【来源：2】",
+      "refused": false,
+      "sources": [
+        17,
+        16,
+        17,
+        16,
+        16
+      ],
+      "expected_doc_ids": [
+        17
+      ],
+      "expected_answer": "教育部和市场监管总局。",
+      "keywords": [
+        "教育部",
+        "市场监管总局",
+        "制定部门"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.6666666666666666,
+      "correct": true,
+      "elapsed_ms": 731,
+      "tokens": 1386,
+      "error": ""
+    },
+    {
+      "id": "q079",
+      "type": "answerable",
+      "question": "在技术面中，如果面试官来自香港或外籍，应该采用什么语言准备？",
+      "answer": "如果技术面面试官来自香港或外籍，应采用全英文准备，术语用英文。【来源：1】",
+      "refused": false,
+      "sources": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "按全英文准备，术语用英文。",
+      "keywords": [
+        "全英文",
+        "术语",
+        "英文"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 620,
+      "tokens": 994,
+      "error": ""
+    },
+    {
+      "id": "q080",
+      "type": "unanswerable",
+      "question": "milvus-test.txt 里测试用的向量维度设置成了多少？",
+      "answer": "根据资料[1]，阿里云 Milvus 实例的向量维度设置为 512。【来源：1】",
+      "refused": false,
+      "sources": [
+        6,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [],
+      "expected_answer": "",
+      "keywords": [],
+      "retrieval_hit": null,
+      "keyword_coverage": null,
+      "correct": false,
+      "elapsed_ms": 511,
+      "tokens": 1307,
+      "error": ""
+    },
+    {
+      "id": "q081",
+      "type": "answerable",
+      "question": "在广州致迅信息科技有限责任公司期间，该员工主导了哪些App架构改造工作？",
+      "answer": "知识库中未找到相关信息",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [
+        3
+      ],
+      "expected_answer": "主导App组件化/模块化改造（MVP/MVVM），通过接口抽象与依赖解耦实现业务模块独立编译与复用。",
+      "keywords": [
+        "组件化",
+        "模块化",
+        "MVP",
+        "MVVM",
+        "依赖解耦"
+      ],
+      "retrieval_hit": false,
+      "keyword_coverage": 0.0,
+      "correct": false,
+      "elapsed_ms": 495,
+      "tokens": 1172,
+      "error": ""
+    },
+    {
+      "id": "q082",
+      "type": "answerable",
+      "question": "在 infra 包封装 LlmClient 时，对外需要暴露哪两个方法？",
+      "answer": "在 infra 包封装 LlmClient 时，对外需要暴露 chat(question, context) 与 embedding(text) 两个方法。【来源：1】",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        7,
+        1,
+        7
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "chat(question, context) 与 embedding(text)。",
+      "keywords": [
+        "LlmClient",
+        "chat",
+        "embedding",
+        "infra 包"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 471,
+      "tokens": 947,
+      "error": ""
+    },
+    {
+      "id": "q083",
+      "type": "answerable",
+      "question": "企业知识库方案中选用哪个向量库，其运行模式和端口是什么？",
+      "answer": "选用 Milvus 2.6（standalone）作为向量库，运行模式为 standalone，端口为 19530。【来源：1】【来源：2】",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "选用 Milvus 2.6（standalone）作为企业主流向量库，端口为 19530。",
+      "keywords": [
+        "Milvus 2.6",
+        "standalone",
+        "19530",
+        "向量库"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 573,
+      "tokens": 1342,
+      "error": ""
+    },
+    {
+      "id": "q084",
+      "type": "answerable",
+      "question": "重新上传同名或同 ID 的文档时，系统会如何处理旧切片和旧向量？",
+      "answer": "重新上传同名或同 ID 文档时，系统会先删旧切片与旧向量，再写入新内容，避免新旧混杂【来源：1】。",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "先删除旧切片与旧向量，再写入新内容，避免新旧内容混杂。",
+      "keywords": [
+        "同名文档",
+        "旧切片",
+        "旧向量",
+        "重新上传"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.75,
+      "correct": true,
+      "elapsed_ms": 581,
+      "tokens": 1231,
+      "error": ""
+    },
+    {
+      "id": "q085",
+      "type": "answerable",
+      "question": "MySQL 的 RC 和 RR 隔离级别在快照生成方式上有什么区别？",
+      "answer": "RC 是语句级快照，每次 SELECT 重新生成 read view，同一事务内两次读取可能读到不同数据（不可重复读）；RR 是事务级快照，第一次 SELECT 时生成 read view，整个事务复用。【来源：1】",
+      "refused": false,
+      "sources": [
+        7,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "RC 是语句级快照，每次 SELECT 重新生成 read view，同一事务内可能两次读到不同数据；RR 是事务级快照，第一次 SELECT 时生成 read view，整个事务复用。",
+      "keywords": [
+        "语句级快照",
+        "事务级快照",
+        "read view",
+        "不可重复读"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 557,
+      "tokens": 925,
+      "error": ""
+    },
+    {
+      "id": "q086",
+      "type": "answerable",
+      "question": "第4天的任务完成后，用什么标志判断过关？",
+      "answer": "第4天任务完成后的过关标志是：向量条数与切片一致。【来源：3】",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "向量条数与切片一致。",
+      "keywords": [
+        "向量条数",
+        "切片",
+        "一致"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 466,
+      "tokens": 1329,
+      "error": ""
+    },
+    {
+      "id": "q087",
+      "type": "answerable",
+      "question": "每天最后5分钟逐条过、能脱口而出即打勾的清单里，关于TCC需要掌握哪三大异常？",
+      "answer": "TCC 需要掌握的三大异常是：分支幂等、空回滚、防悬挂【来源：1】【来源：2】。",
+      "refused": false,
+      "sources": [
+        7,
+        7,
+        1,
+        7,
+        1
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "分支幂等、空回滚、防悬挂。",
+      "keywords": [
+        "TCC",
+        "分支幂等",
+        "空回滚",
+        "防悬挂"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 647,
+      "tokens": 988,
+      "error": ""
+    },
+    {
+      "id": "q088",
+      "type": "answerable",
+      "question": "Day 7 的复习安排包括哪些内容？",
+      "answer": "Day 7 的复习安排包括：全部 P0 快速过一遍（每题 30 秒）、自我介绍 + 反问、自检。【来源：3】",
+      "refused": false,
+      "sources": [
+        16,
+        7,
+        7,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "全部 P0 快速过一遍（每题 30 秒）、自我介绍 + 反问、自检。",
+      "keywords": [
+        "P0",
+        "快速过一遍",
+        "自我介绍",
+        "反问",
+        "自检"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 466,
+      "tokens": 968,
+      "error": ""
+    },
+    {
+      "id": "q089",
+      "type": "answerable",
+      "question": "当模型服务不可用时，系统会如何处理并给用户什么提示？",
+      "answer": "当模型服务不可用时，系统会走降级兜底：返回友好提示「服务暂时繁忙，请稍后再试」，知识库检索仍可用；不会把堆栈或第三方报错原文抛给用户。【来源：1】",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "触发降级兜底，返回友好提示「服务暂时繁忙，请稍后再试」，知识库检索仍可用，且不会把堆栈或第三方报错原文抛给用户。",
+      "keywords": [
+        "降级兜底",
+        "友好提示",
+        "知识库检索",
+        "服务繁忙"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.75,
+      "correct": true,
+      "elapsed_ms": 668,
+      "tokens": 1167,
+      "error": ""
+    },
+    {
+      "id": "q090",
+      "type": "unanswerable",
+      "question": "面试重点.txt 里列出的第三道面试题的参考答案是什么？",
+      "answer": "知识库中未找到相关信息。",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [],
+      "expected_answer": "",
+      "keywords": [],
+      "retrieval_hit": null,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 528,
+      "tokens": 1062,
+      "error": ""
+    },
+    {
+      "id": "q091",
+      "type": "answerable",
+      "question": "学习过程中遇到报错卡住时，应该怎么处理？",
+      "answer": "学习过程中遇到报错卡住时，应先用第 8.2 节提示词把报错交给 AI 分析，不要死磕。【来源：1】",
+      "refused": false,
+      "sources": [
+        1,
+        17,
+        16,
+        7,
+        16
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "先用第8.2节的提示词把报错交给AI分析，不要死磕。",
+      "keywords": [
+        "报错",
+        "AI分析",
+        "提示词",
+        "不要死磕"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.75,
+      "correct": true,
+      "elapsed_ms": 794,
+      "tokens": 1294,
+      "error": ""
+    },
+    {
+      "id": "q092",
+      "type": "answerable",
+      "question": "学员在英孚青少儿英语不同培训中心之间转班或转中心能否成功取决于什么？",
+      "answer": "学员在英孚青少儿英语不同培训中心之间转班或转中心能否成功，取决于目标班级和中心是否有名额，以及是否符合学员的上课时间要求。【来源：1】【来源：2】",
+      "refused": false,
+      "sources": [
+        16,
+        17,
+        17,
+        16,
+        16
+      ],
+      "expected_doc_ids": [
+        16
+      ],
+      "expected_answer": "取决于目标班级和中心是否有名额，以及是否符合学员的上课时间要求。",
+      "keywords": [
+        "名额",
+        "上课时间",
+        "目标班级",
+        "转中心"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 595,
+      "tokens": 1447,
+      "error": ""
+    },
+    {
+      "id": "q093",
+      "type": "unanswerable",
+      "question": "陈一辰那份合同（C-0010746802）的签约对方公司全称是什么？",
+      "answer": "知识库中未找到相关信息。",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [],
+      "expected_answer": "",
+      "keywords": [],
+      "retrieval_hit": null,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 1070,
+      "tokens": 1307,
+      "error": ""
+    },
+    {
+      "id": "q094",
+      "type": "answerable",
+      "question": "面试结束后，如果想用英文表达对面试官时间的感谢并说明自己对职位感兴趣，可以怎么说？",
+      "answer": "面试结束后可用英文表达感谢并说明兴趣，例如：\"Thank you for your time today. I really enjoyed our conversation, especially the discussion about [某个聊过的技术点]. I'm very interested in the role and would love to continue the process.\"【来源：2】",
+      "refused": false,
+      "sources": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "Thank you for your time today. I really enjoyed our conversation, especially the discussion about [某个聊过的技术点]. I'm very interested in the role and would love to continue the process.",
+      "keywords": [
+        "Thank you",
+        "面试结束",
+        "感兴趣",
+        "continue the process"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.75,
+      "correct": true,
+      "elapsed_ms": 568,
+      "tokens": 900,
+      "error": ""
+    },
+    {
+      "id": "q095",
+      "type": "answerable",
+      "question": "阿里云 Milvus 实例的名称、部署地域和向量维度分别是什么？",
+      "answer": "阿里云 Milvus 实例名称为 aikb，部署在杭州地域，向量维度为 512。【来源：1】",
+      "refused": false,
+      "sources": [
+        6,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        6
+      ],
+      "expected_answer": "实例名称为 aikb，部署在杭州地域，向量维度为 512。",
+      "keywords": [
+        "aikb",
+        "杭州地域",
+        "512"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 484,
+      "tokens": 1170,
+      "error": ""
+    },
+    {
+      "id": "q096",
+      "type": "answerable",
+      "question": "这个岗位的招聘要求中对年龄和学历有什么规定？",
+      "answer": "根据资料[1]，该岗位招聘要求中规定：年龄25-50岁（优秀的可以放宽），高中以上学历。【来源：1】",
+      "refused": false,
+      "sources": [
+        15,
+        16,
+        17,
+        16,
+        16
+      ],
+      "expected_doc_ids": [
+        15
+      ],
+      "expected_answer": "年龄25-50岁（优秀的可以放宽），高中以上学历。",
+      "keywords": [
+        "25-50岁",
+        "高中以上",
+        "学历",
+        "年龄"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 554,
+      "tokens": 1456,
+      "error": ""
+    },
+    {
+      "id": "q097",
+      "type": "answerable",
+      "question": "文档上传后，解析器对 txt、md 和 pdf 文件分别如何处理？",
+      "answer": "根据资料，解析器对 txt/md 直接读文本；pdf 用文本抽取库提取文字。先支持纯文本与 Markdown，pdf 作为扩展。【来源：1】",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "txt 和 md 文件直接读取文本；pdf 文件使用文本抽取库提取文字。先支持纯文本与 Markdown，pdf 作为扩展。",
+      "keywords": [
+        "直接读文本",
+        "文本抽取库",
+        "纯文本",
+        "Markdown",
+        "pdf"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 612,
+      "tokens": 1113,
+      "error": ""
+    },
+    {
+      "id": "q098",
+      "type": "answerable",
+      "question": "如果甲方在双方书面达成退费一致后，超过20个工作日仍未向乙方支付相关费用，需要承担什么责任？",
+      "answer": "根据资料，因甲方违约，双方就退费事宜书面达成一致后，甲方应于20（≤20）个工作日内将各项相关费用支付给乙方，每逾期一日应按逾期金额[0]%的标准（不超过万分之六点五）向乙方支付违约金。【来源：1】【来源：2】",
+      "refused": false,
+      "sources": [
+        17,
+        16,
+        16,
+        17,
+        16
+      ],
+      "expected_doc_ids": [
+        17
+      ],
+      "expected_answer": "每逾期一日应按逾期金额[0]%的标准（不超过万分之六点五）向乙方支付违约金。",
+      "keywords": [
+        "逾期",
+        "违约金",
+        "退费",
+        "工作日"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 775,
+      "tokens": 1573,
+      "error": ""
+    },
+    {
+      "id": "q099",
+      "type": "answerable",
+      "question": "ThreadLocal 在线程池场景下最致命的坑是什么？为什么？",
+      "answer": "ThreadLocal 在线程池场景下最致命的坑是线程池脏读：上个请求没清理，下个请求读到旧值，等于越权。【来源：1】",
+      "refused": false,
+      "sources": [
+        7,
+        7,
+        7,
+        7,
+        1
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "最致命的是线程池脏读：上一个请求没有清理 ThreadLocal，下一个请求会读到旧值，可能导致越权。",
+      "keywords": [
+        "线程池脏读",
+        "旧值",
+        "越权",
+        "清理"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 794,
+      "tokens": 947,
+      "error": ""
+    },
+    {
+      "id": "q100",
+      "type": "answerable",
+      "question": "每日1小时速览版建议按什么顺序复习，遇到卡住的内容怎么处理？",
+      "answer": "根据资料，每日1小时速览版建议按 P0/P1/P2 优先级排序，每天从 P0 开始过【来源：1】。遇到卡住的内容，应标记到错题本【来源：1】；在每日时间安排中，10~25 min 从卡住的题展开深挖，45~55 min 复习上周标记的卡壳题并重新口述【来源：2】。",
+      "refused": false,
+      "sources": [
+        7,
+        7,
+        1,
+        16,
+        1
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "全文按P0/P1/P2优先级排序，每天从P0开始过，卡住的内容标记到错题本。",
+      "keywords": [
+        "P0/P1/P2",
+        "优先级",
+        "错题本",
+        "每天"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 853,
+      "tokens": 1158,
+      "error": ""
+    }
+  ]
+}

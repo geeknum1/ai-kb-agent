@@ -1,0 +1,220 @@
+{
+  "generated_at": "2026-12-04T22:00:47",
+  "api_base": "http://127.0.0.1:8080",
+  "total": 7,
+  "answerable": 7,
+  "unanswerable": 0,
+  "errors": 0,
+  "metrics": {
+    "retrieval_hit_rate": 0.7143,
+    "keyword_coverage_avg": 0.581,
+    "refusal_accuracy": 0.0,
+    "false_refusal_rate": 0.2857,
+    "overall_accuracy": 0.5714,
+    "avg_latency_ms": 991,
+    "avg_tokens": 1086
+  },
+  "details": [
+    {
+      "id": "q003",
+      "type": "answerable",
+      "question": "在 Spring Boot 项目中集成 Redis 需要引入哪个 starter 的 artifactId？",
+      "answer": "在 Spring Boot 项目中集成 Redis 需要引入的 starter artifactId 是 `spring-boot-starter-data-redis`。【来源：1】",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "spring-boot-starter-data-redis",
+      "keywords": [
+        "spring-boot-starter-data-redis",
+        "Redis",
+        "starter",
+        "artifactId"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 784,
+      "tokens": 799,
+      "error": ""
+    },
+    {
+      "id": "q024",
+      "type": "answerable",
+      "question": "汇丰面试的英文自我介绍示例中，候选人最引以为豪的项目是什么？",
+      "answer": "资料中未找到候选人“最引以为豪的项目”这一表述的相关信息。资料仅提到英文自我介绍逐字稿中包含“通过幂等框架处理重复交易”以及“近两年用 Spring Cloud 重建了一套完整的银行转账系统”等内容【来源：5】，但未说明其中哪一个是候选人最引以为豪的项目。",
+      "refused": false,
+      "sources": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "主导支付处理模块重构，吞吐量提升 40%，并通过幂等框架消除重复交易。",
+      "keywords": [
+        "支付处理模块",
+        "吞吐量",
+        "40%",
+        "幂等框架",
+        "重复交易"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.4,
+      "correct": false,
+      "elapsed_ms": 1076,
+      "tokens": 925,
+      "error": ""
+    },
+    {
+      "id": "q032",
+      "type": "answerable",
+      "question": "在关于TCC与替代方案性能对比的汇报中，汇报者如何呈现结果并获得了什么反应？",
+      "answer": "知识库中未找到相关信息",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "汇报者客观呈现了TCC在其用例中快30%的数据，对方表示同意。",
+      "keywords": [
+        "TCC",
+        "快30%",
+        "客观呈现",
+        "同意"
+      ],
+      "retrieval_hit": false,
+      "keyword_coverage": 0.0,
+      "correct": false,
+      "elapsed_ms": 836,
+      "tokens": 1101,
+      "error": ""
+    },
+    {
+      "id": "q045",
+      "type": "answerable",
+      "question": "汇丰面试英文自我介绍的结尾，候选人表达了怎样的职业目标？",
+      "answer": "根据资料，候选人在英文自我介绍结尾表达的职业目标是：希望在全球范围内构建银行系统（build banking systems at global scale）【来源：2】。",
+      "refused": false,
+      "sources": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "expected_doc_ids": [
+        7
+      ],
+      "expected_answer": "希望发挥已有经验，在全球范围内构建银行系统（build banking systems at global scale）。",
+      "keywords": [
+        "全球范围",
+        "银行系统",
+        "global scale",
+        "职业目标"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 864,
+      "tokens": 912,
+      "error": ""
+    },
+    {
+      "id": "q055",
+      "type": "answerable",
+      "question": "Java 文本切片方法 chunk 如何利用 size 和 overlap 参数切分文本？",
+      "answer": "根据资料中的 chunk 方法，size 和 overlap 参数的作用如下：\n\n- **size**：控制每个切片的长度。循环中通过 `int end = Math.min(start + size, text.length());` 计算切片终点，再用 `text.substring(start, end)` 截取，即每片最多 size 个字符，末尾不足 size 时取到文本结尾【来源：1】。\n- **overlap**：控制相邻切片的重叠长度。每切完一片后执行 `start = end - overlap;`，让下一片的起点回退 overlap 个字符，从而与上一片保留重叠，避免一句话被切断【来源：1】。\n\n资料同时建议：按固定字符长度切片时取 300—500 字，相邻切片保留 50—100 字重叠【来源：2】。",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_answer": "从 start=0 开始截取长度为 size 的子串，每次把 start 前移到 end-overlap，循环到文本末尾，实现带重叠的固定长度切分。",
+      "keywords": [
+        "size",
+        "overlap",
+        "substring",
+        "start",
+        "end"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 1.0,
+      "correct": true,
+      "elapsed_ms": 1645,
+      "tokens": 1324,
+      "error": ""
+    },
+    {
+      "id": "q081",
+      "type": "answerable",
+      "question": "候选人在广州致迅信息科技有限责任公司任职期间主导了哪些 App 架构改造工作？",
+      "answer": "知识库中未找到相关信息",
+      "refused": true,
+      "sources": [],
+      "expected_doc_ids": [
+        3
+      ],
+      "expected_answer": "主导 App 组件化/模块化改造（MVP/MVVM），通过接口抽象与依赖解耦实现业务模块独立编译与复用；同时推动 Gradle 模块化构建与 CI 自动化打包。",
+      "keywords": [
+        "组件化",
+        "模块化",
+        "MVP",
+        "MVVM",
+        "Gradle",
+        "CI"
+      ],
+      "retrieval_hit": false,
+      "keyword_coverage": 0.0,
+      "correct": false,
+      "elapsed_ms": 745,
+      "tokens": 1150,
+      "error": ""
+    },
+    {
+      "id": "q096",
+      "type": "answerable",
+      "question": "中国移动该招聘岗位的年龄和学历要求是什么？",
+      "answer": "根据资料[1]，该招聘岗位要求年龄25-50岁（优秀的可以放宽），高中以上学历。【来源：1】",
+      "refused": false,
+      "sources": [
+        15,
+        17,
+        16,
+        16,
+        16
+      ],
+      "expected_doc_ids": [
+        15
+      ],
+      "expected_answer": "年龄25-50岁（优秀的可以放宽），高中以上学历。",
+      "keywords": [
+        "25-50岁",
+        "高中以上学历",
+        "年龄要求"
+      ],
+      "retrieval_hit": true,
+      "keyword_coverage": 0.6666666666666666,
+      "correct": true,
+      "elapsed_ms": 989,
+      "tokens": 1397,
+      "error": ""
+    }
+  ]
+}

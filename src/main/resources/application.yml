@@ -1,0 +1,159 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: ai-kb-agent
+  # 本地敏感配置放在 config/application-local.yml（已加入 .gitignore）
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/ai_kb?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${MYSQL_USER:kb_user}
+    password: ${MYSQL_PASSWORD:kb123456}
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+      schema-locations: classpath:schema.sql
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 3s
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 25MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+ai:
+  # 对话模型：OpenAI 兼容协议，默认 DeepSeek
+  base-url: https://api.deepseek.com
+  api-key: ${DEEPSEEK_API_KEY:}
+  chat-model: deepseek-chat
+  timeout-seconds: 30
+  max-retries: 2
+  # 熔断与降级
+  protection:
+    failure-threshold: 5
+    open-seconds: 30
+  # 日限额（进程内计数，多实例部署时替换为 Redis）
+  quota:
+    enabled: true
+    daily-request-limit: 200
+    daily-token-limit: 200000
+  # 成本估算（元 / 千 token）
+  cost:
+    prompt-per-1k: 0.001
+    completion-per-1k: 0.002
+  # 向量化：onnx=本地 BGE 模型（推荐）；local=哈希向量；openai=OpenAI 兼容接口
+  embedding:
+    mode: onnx
+    dimension: 512
+    base-url: ${EMBEDDING_BASE_URL:}
+    api-key: ${EMBEDDING_API_KEY:}
+    model: ${EMBEDDING_MODEL:text-embedding-3-small}
+  # 向量存储：pgvector=PostgreSQL（默认）；milvus=Milvus；memory=进程内
+  vector:
+    store: ${VECTOR_STORE:pgvector}
+    milvus:
+      # 阿里云 Milvus 版（cn-hangzhou）公网地址；同 VPC 内建议用 -internal 内网地址
+      uri: ${MILVUS_URI:http://c-8309eb89e324315c.milvus.aliyuncs.com:19530}
+      # 不要在此写入真实凭据，使用 MILVUS_TOKEN 环境变量注入
+      token: ${MILVUS_TOKEN:}
+      collection: ${MILVUS_COLLECTION:ai_kb_chunks}
+    pgvector:
+      url: ${PGVECTOR_URL:jdbc:postgresql://127.0.0.1:5432/ai_kb}
+      username: ${PGVECTOR_USER:kb_user}
+      password: ${PGVECTOR_PASSWORD:kb123456}
+      table: ${PGVECTOR_TABLE:ai_kb_chunks}
+  # 对外开放接口：应用 API Key 鉴权 + 分钟级限流
+  open-api:
+    rate-limit-per-minute: ${OPEN_API_RATE_LIMIT:60}
+  # OCR：图片与扫描 PDF；需先启动 tools/ocr 下的本地 RapidOCR 服务
+  ocr:
+    enabled: ${OCR_ENABLED:true}
+    endpoint: ${OCR_ENDPOINT:http://127.0.0.1:8089/ocr}
+    connect-timeout-seconds: 3
+    read-timeout-seconds: 60
+    # PDF 文本少于该字符数时视为扫描件并逐页 OCR
+    pdf-min-text-length: 50
+    pdf-max-pages: 30
+    pdf-render-dpi: 150
+  rag:
+    # semantic=按标题/段落切分；fixed=固定长度
+    chunk-strategy: semantic
+    chunk-size: 400
+    chunk-overlap: 80
+    min-chunk-length: 20
+    # 粗召回 TopN -> 重排 -> 阈值过滤 -> 取 TopK 进 Prompt
+    recall-top-n: 20
+    # 混合检索：向量召回 + BM25 关键词召回，按权重融合
+    hybrid-enabled: true
+    semantic-weight: 0.45
+    lexical-weight: 0.55
+    # 重排：local=本地 BM25 融合；http=远程 rerank 服务（失败自动回退本地）
+    rerank:
+      provider: ${RERANK_PROVIDER:local}
+      endpoint: ${RERANK_ENDPOINT:}
+      timeout-seconds: 5
+      max-documents: 20
+    # 切片总数不超过该值时全量重排，超过后退化为粗召回
+    rerank-full-scan-threshold: 1000
+    top-k: 5
+    min-score: 0.2
+    max-context-tokens: 3000
+    memory-max-turns: 6
+    memory-summary-enabled: true
+
+app:
+  upload-dir: ./uploads
+  # 文档解析异步开关；关闭后上传接口同步解析
+  doc-parse:
+    async: true
+  # 配置后管理接口需携带 X-Admin-Token 请求头
+  admin-token: ${ADMIN_TOKEN:}
+  # 共享状态：memory=单机内存；redis=多实例共享会话记忆与额度计数
+  state:
+    store: ${STATE_STORE:memory}
+    memory-ttl-minutes: 10080
+  auth:
+    # HS256 密钥，至少 32 字节，生产必须用 JWT_SECRET 覆盖
+    jwt-secret: ${JWT_SECRET:dev-only-secret-change-me-32bytes!}
+    expire-minutes: ${JWT_EXPIRE_MINUTES:120}
+    issuer: ai-kb-agent
+    # 用户表为空时初始化的默认账号密码，生产请用环境变量覆盖
+    admin-password: ${ADMIN_PASSWORD:admin123}
+    demo-password: ${DEMO_PASSWORD:demo123}
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{requestId:-}] %logger{36} - %msg%n"
+  level:
+    com.example.aikb: info
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      # 容器编排可用 /actuator/health/liveness 与 /actuator/health/readiness
+      probes:
+        enabled: true
+      show-details: never
+  health:
+    # Redis 健康由 StateStoreHealthIndicator 按 app.state.store 判断，避免 memory 模式误报 DOWN
+    redis:
+      enabled: false

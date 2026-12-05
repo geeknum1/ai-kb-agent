@@ -1,0 +1,95 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: ai-kb-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: ai_kb
+      MYSQL_USER: kb_user
+      MYSQL_PASSWORD: kb123456
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot123"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    container_name: ai-kb-agent
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      pgvector:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ai_kb?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      MYSQL_USER: kb_user
+      MYSQL_PASSWORD: kb123456
+      VECTOR_STORE: pgvector
+      PGVECTOR_URL: jdbc:postgresql://pgvector:5432/ai_kb
+      PGVECTOR_USER: kb_user
+      PGVECTOR_PASSWORD: kb123456
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-32-bytes-minimum}
+      STATE_STORE: redis
+      REDIS_HOST: redis
+      TZ: Asia/Shanghai
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./uploads:/app/uploads
+
+  pgvector:
+    image: pgvector/pgvector:pg16
+    container_name: ai-kb-pgvector
+    environment:
+      POSTGRES_DB: ai_kb
+      POSTGRES_USER: kb_user
+      POSTGRES_PASSWORD: kb123456
+      TZ: Asia/Shanghai
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgvector-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kb_user -d ai_kb"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7
+    container_name: ai-kb-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # RabbitMQ 为异步解析预留，接入时取消注释并修改 DocumentParseService。
+  #
+  # rabbitmq:
+  #   image: rabbitmq:3-management
+  #   container_name: ai-kb-rabbitmq
+  #   ports:
+  #     - "5672:5672"
+  #     - "15672:15672"
+
+volumes:
+  mysql-data:
+  pgvector-data:
+  redis-data:

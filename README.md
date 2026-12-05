@@ -1,0 +1,260 @@
+# ai-kb-agent
+
+企业私有知识库 RAG + 业务 Agent 助手。覆盖文档入库、检索问答与溯源、Agent 工具调用、权限隔离、熔断降级、Token 限额与全链路日志。
+
+## 技术栈
+
+- JDK 17、Spring Boot 3.5、MyBatis-Plus、MySQL 8
+- LangChain4j 1.24（AiServices + 工具调用）
+- OpenAI 兼容模型接口（默认 DeepSeek）
+- PDFBox、Apache POI（DOC/DOCX/XLSX）、本地 RapidOCR（图片与扫描 PDF）、本地 ONNX Embedding（BGE-small-zh-v1.5，可切换 OpenAI 兼容接口）
+- 向量存储可切换：PostgreSQL pgvector（默认）/ Milvus / 进程内
+- JWT 登录鉴权（BCrypt 密码、角色与租户绑定）
+- Redis 可选：多实例共享会话记忆与日额度计数
+
+## 快速开始（本地）
+
+1. 准备数据库：
+
+```sql
+CREATE DATABASE ai_kb DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'kb_user'@'localhost' IDENTIFIED BY 'kb123456';
+GRANT ALL PRIVILEGES ON ai_kb.* TO 'kb_user'@'localhost';
+```
+
+2. 配置模型 Key（不要写进主配置）：
+
+```yaml
+# config/application-local.yml（已在 .gitignore 中忽略）
+ai:
+  api-key: sk-你的Key
+```
+
+默认激活 `local` profile。生产环境用环境变量：
+
+```bash
+export SPRING_PROFILES_ACTIVE=prod
+export DEEPSEEK_API_KEY=sk-你的Key
+```
+
+3. 构建与启动：
+
+```bash
+mvn clean package -DskipTests
+java -jar target/ai-kb-agent-0.0.1-SNAPSHOT.jar
+```
+
+服务地址 `http://127.0.0.1:8080`，建表脚本在启动时自动执行。
+
+默认使用本地 ONNX 模型 `bge-small-zh-v1.5`（512 维）做向量化，模型随 Maven 依赖分发，首次启动会加载并解压原生库，无需外部 Key。切换方式见「向量化与向量库」。
+
+首次启动且用户表为空时，会自动创建两个账号：
+
+| 账号 | 默认密码 | 角色 | 租户 |
+|---|---|---|---|
+| `admin` | `admin123` | ADMIN | east |
+| `demo` | `demo123` | USER | east |
+
+生产环境用 `ADMIN_PASSWORD` / `DEMO_PASSWORD` 覆盖默认密码，或直接接入企业账号体系。
+
+## 鉴权与共享状态（JWT + Redis）
+
+除 `/api/ping` 与 `/api/auth/login` 外，所有 `/api/**` 接口都需要请求头 `Authorization: Bearer <token>`。用户身份与租户从令牌解析，接口不再接受客户端传入的 `userId` / `tenantId`。
+
+```bash
+# 登录获取令牌
+curl -X POST http://127.0.0.1:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"admin123"}'
+
+# 携带令牌访问
+curl http://127.0.0.1:8080/api/doc/list \
+  -H "Authorization: Bearer <token>"
+```
+
+- 令牌默认 2 小时有效，配置项 `app.auth.expire-minutes`；签名密钥 `app.auth.jwt-secret`，生产必须用 `JWT_SECRET` 覆盖（至少 32 字节）。
+- `/api/admin/**` 要求角色 `ADMIN`；同时保留 `app.admin-token` 方式，便于脚本调用。
+- 默认 `app.state.store=memory`：会话记忆与额度计数在进程内，适合单机。
+- 多实例部署改为 `app.state.store=redis`，并配置 `spring.data.redis.*`：会话记忆与额度计数写入 Redis，多个实例共享；额度校验用 Lua 原子自增，避免并发超发。
+
+```bash
+export STATE_STORE=redis
+export REDIS_HOST=127.0.0.1
+java -jar target/ai-kb-agent-0.0.1-SNAPSHOT.jar
+```
+
+## 健康检查
+
+- `GET /actuator/health`：整体健康状态；默认只暴露 `health`、`info`
+- `GET /actuator/health/liveness`、`GET /actuator/health/readiness`：容器存活/就绪探针
+- `app.state.store=redis` 时，启动阶段会执行 Redis `PING`，连接失败直接启动失败并提示配置项，避免带病上线
+- 运行时 Redis 不可用，`stateStore` 组件变为 DOWN，`/actuator/health` 返回 503
+- `memory` 模式下 `stateStore` 直接 UP，不会因为未使用 Redis 而误报 DOWN
+- 本地 `application-local.yml` 打开了 `show-details: always` 查看明细，生产保持默认 `never`
+
+## Docker 部署
+
+```bash
+export DEEPSEEK_API_KEY=sk-你的Key
+export JWT_SECRET=至少32字节的随机密钥
+mvn clean package -DskipTests
+docker compose up -d --build
+```
+
+compose 包含 MySQL、Redis 与应用，应用默认以 `STATE_STORE=redis` 运行。`ADMIN_TOKEN` 仍可用于管理接口的脚本调用。
+
+## OCR（图片与扫描 PDF）
+
+图片（png/jpg/jpeg/bmp/webp）与扫描版 PDF 通过本地 RapidOCR 服务识别，默认地址 `http://127.0.0.1:8089/ocr`。PDF 抽取文本少于 `ai.ocr.pdf-min-text-length` 时自动逐页渲染 OCR（最多 `pdf-max-pages` 页）。
+
+```bash
+pip install -r tools/ocr/requirements.txt
+cd tools/ocr
+python -m uvicorn ocr_server:app --host 127.0.0.1 --port 8089
+```
+
+关闭 OCR：`OCR_ENABLED=false` 或 `ai.ocr.enabled=false`；此时图片上传会返回明确错误，文本型文档不受影响。
+
+## 向量化与向量库
+
+### Embedding 模式
+
+| `ai.embedding.mode` | 说明 |
+|---|---|
+| `onnx`（默认） | 本地 BGE-small-zh-v1.5，512 维，无需外部服务 |
+| `local` | 本地哈希向量，仅用于离线演示，语义能力弱 |
+| `openai` | OpenAI 兼容 Embedding 接口，需配置 `ai.embedding.base-url`、`api-key`、`model` |
+
+### PostgreSQL + pgvector（默认）
+
+compose 已内置 `pgvector/pgvector:pg16`，本地默认按 `VECTOR_STORE=pgvector` 运行：
+
+```bash
+docker compose up -d pgvector
+```
+
+首次启动会自动执行 `CREATE EXTENSION IF NOT EXISTS vector`，并创建 `ai_kb_chunks` 表与 `tenant_id` 索引；表结构为 `id`、`doc_id`、`chunk_index`、`file_name`、`section_title`、`content`、`tenant_id`、`embedding vector(512)`，检索使用余弦距离（`<=>`）并按租户过滤。
+
+- 持久化表为空时，启动会从 MySQL 切片自动重建一次索引，切换向量库后无需重新上传文档。
+- 切换 Embedding 模型或维度后需清空该表重建，否则维度不匹配。
+
+### 切换到 Milvus
+
+1. 启动 Milvus（etcd + MinIO + Milvus standalone）：
+
+```bash
+docker compose -f docker-compose.milvus.yml up -d
+```
+
+2. 应用以 Milvus 模式启动（本地运行，Milvus 在 19530 端口）：
+
+```bash
+java -jar target/ai-kb-agent-0.0.1-SNAPSHOT.jar \
+  --ai.vector.store=milvus \
+  --ai.vector.milvus.uri=http://127.0.0.1:19530
+```
+
+或使用环境变量：
+
+```bash
+export VECTOR_STORE=milvus
+export MILVUS_URI=http://127.0.0.1:19530
+```
+
+3. Docker 一体化部署（应用与 Milvus 同一 compose 网络）：
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.milvus.yml up -d --build
+```
+
+说明：
+
+- `pgvector` / `milvus` 为持久化存储，重启不会重建；`memory` 模式下应用启动时从 MySQL 读取切片并用当前 Embedding 模型重建索引。
+- Milvus 集合默认 `ai_kb_chunks`，字段含 `doc_id`、`chunk_index`、`file_name`、`section_title`、`text`、`tenant_id`、`vector`，按 `tenant_id` 过滤检索。
+- 切换 Embedding 模型或维度后，需删除旧集合（如 `DROP COLLECTION ai_kb_chunks`）再重新入库，否则维度不匹配。
+- Milvus 模式下不做全量重排，采用 TopN 粗召回 + 本地重排；删除文档按 `doc_id` 删除对应向量。
+
+## 主要接口
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/ping` | 健康检查（公开） |
+| POST | `/api/auth/login` | 登录，返回 JWT 与用户信息（公开） |
+| GET | `/api/auth/me` | 当前登录用户 |
+| POST | `/api/doc/upload` | 上传文档，参数 `file`；上传者与租户取自令牌 |
+| GET | `/api/doc/list` | 当前租户的文档列表与解析状态 |
+| GET | `/api/doc/{id}/chunks` | 查看切片（含章节标题） |
+| POST | `/api/doc/{id}/reparse` | 重新解析失败/需更新的文档 |
+| DELETE | `/api/doc/{id}` | 删除文档并级联清理切片与向量 |
+| POST | `/api/chat/ask` | RAG 问答：`question`、`sessionId`、`topK` |
+| POST | `/api/chat/ask/stream` | RAG 流式问答（SSE） |
+| POST | `/api/agent/chat` | Agent 对话：`message`、`sessionId` |
+| POST | `/api/agent/chat/stream` | Agent 流式对话（SSE） |
+| GET | `/api/admin/stats/today` | 当日调用次数、Token、估算费用（ADMIN） |
+| GET | `/api/admin/quota?userId=demo` | 用户当日额度使用情况（ADMIN） |
+| GET | `/api/admin/audit?action=LOGIN_SUCCESS&userId=admin&limit=50` | 审计日志查询（ADMIN） |
+
+示例：
+
+```bash
+TOKEN=$(curl -s -X POST http://127.0.0.1:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"admin123"}' | jq -r '.data.token')
+
+curl -X POST http://127.0.0.1:8080/api/chat/ask \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"question":"Milvus 默认端口是多少？"}'
+
+curl -X POST http://127.0.0.1:8080/api/agent/chat \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"message":"查一下单据 SO20240101001 的状态"}'
+```
+
+响应头返回 `X-Request-Id`，也可由调用方传入，用于串联一次请求的检索、工具与模型日志。
+
+## 关键配置
+
+| 配置 | 默认值 | 说明 |
+|---|---|---|
+| `ai.embedding.mode` | onnx | 向量化方式：onnx / local / openai |
+| `ai.vector.store` | pgvector | 向量存储：pgvector / milvus / memory |
+| `ai.vector.pgvector.url` | jdbc:postgresql://127.0.0.1:5432/ai_kb | pgvector 连接地址 |
+| `ai.vector.pgvector.table` | ai_kb_chunks | pgvector 表名 |
+| `ai.vector.milvus.uri` | http://127.0.0.1:19530 | Milvus 地址 |
+| `ai.vector.milvus.collection` | ai_kb_chunks | Milvus 集合名 |
+| `ai.protection.failure-threshold` | 5 | 连续失败多少次打开熔断 |
+| `ai.protection.open-seconds` | 30 | 熔断持续时间 |
+| `ai.quota.daily-request-limit` | 200 | 单用户每日请求上限 |
+| `ai.quota.daily-token-limit` | 200000 | 单用户每日 Token 上限 |
+| `ai.cost.prompt-per-1k` / `completion-per-1k` | 0.001 / 0.002 | 成本估算单价（元） |
+| `ai.rag.top-k` / `min-score` | 5 / 0.2 | 重排后入 Prompt 条数与阈值 |
+| `app.doc-parse.async` | true | 文档异步解析开关 |
+| `app.admin-token` | 空 | 配置后 `/api/admin/**` 可凭 `X-Admin-Token` 调用 |
+| `app.state.store` | memory | 共享状态：memory / redis |
+| `app.auth.jwt-secret` | 开发密钥 | JWT 签名密钥（至少 32 字节），生产必须覆盖 |
+| `app.auth.expire-minutes` | 120 | 令牌有效期（分钟） |
+| `app.auth.admin-password` / `demo-password` | admin123 / demo123 | 首次初始化账号密码 |
+
+## 已验证能力
+
+- 语义切片、去重、同名覆盖、引用溯源与拒答
+- 粗召回 + BM25/向量融合重排 + 阈值过滤
+- 会话短期记忆、上下文预算裁剪与摘要
+- Agent 工具调用（单据/规则/知识库）、多轮汇总、轮次上限
+- 工具权限拦截、租户隔离、手机号脱敏、调用日志
+- 模型超时/重试/熔断/降级
+- Token 统计、日限额、成本估算与管理员统计
+- requestId 全链路日志、文档异步解析与重试
+- JWT 登录、角色鉴权、租户数据隔离；Redis 模式下会话与额度多实例共享
+- 审计日志：登录成功/失败、管理查询、文档删除，可按动作与用户查询
+
+## 已知限制
+
+- 默认向量库为 PostgreSQL pgvector，需要 pgvector 已启动；无 PG 环境时可切回进程内（`ai.vector.store=memory`）。
+- 默认 `STATE_STORE=memory`，会话记忆与额度计数不跨实例；多实例部署必须切换 Redis。
+- 异步解析使用本地线程池，生产建议替换为 RabbitMQ（`DocumentParseService.submit` 改为发消息即可）。
+- 图片与扫描 PDF 依赖本地 OCR 服务（RapidOCR），服务未启动时这两类文件无法入库，其他格式不受影响。
+- 切换 Embedding 模型或维度后，pgvector 表 / Milvus 集合需删除重建；内存模式会自动重建。
+- 当前未实现令牌主动吊销（登出仅清除客户端令牌）；如需强制下线，可在 Redis 维护黑名单。
