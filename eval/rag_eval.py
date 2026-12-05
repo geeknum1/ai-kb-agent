@@ -442,7 +442,8 @@ def command_run(args):
         try:
             if mode == "retrieval":
                 hits = hit_test(token, item["question"], top_k)
-                sources = [{"docId": hit.get("docId"), "score": hit.get("score")} for hit in hits]
+                sources = [{"docId": hit.get("docId"), "chunkId": hit.get("chunkId"),
+                            "score": hit.get("score")} for hit in hits]
                 elapsed = int((time.time() - started) * 1000)
             else:
                 result = ask(token, item["question"])
