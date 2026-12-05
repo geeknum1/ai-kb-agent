@@ -27,6 +27,8 @@ public class AuditService {
     public static final String LOGIN_SUCCESS = "LOGIN_SUCCESS";
     public static final String LOGIN_FAILED = "LOGIN_FAILED";
     public static final String DOC_DELETE = "DOC_DELETE";
+    public static final String DOC_ACL_UPDATE = "DOC_ACL_UPDATE";
+    public static final String DOC_ACL_QUERY = "DOC_ACL_QUERY";
     public static final String ADMIN_STATS_QUERY = "ADMIN_STATS_QUERY";
     public static final String ADMIN_QUOTA_QUERY = "ADMIN_QUOTA_QUERY";
     public static final String USER_CREATE = "USER_CREATE";

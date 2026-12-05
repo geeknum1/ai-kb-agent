@@ -188,6 +188,23 @@ public class PgVectorVectorStore implements VectorStore {
     }
 
     @Override
+    public List<Long> ids() {
+        List<Long> ids = new ArrayList<>();
+        String sql = "SELECT id FROM " + table + " ORDER BY id";
+        try (Connection connection = dataSource.getConnection();
+             Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery(sql)) {
+            while (resultSet.next()) {
+                ids.add(resultSet.getLong(1));
+            }
+        } catch (SQLException e) {
+            log.warn("列举 PGVector 切片 id 失败：{}", e.getMessage());
+            return null;
+        }
+        return ids;
+    }
+
+    @Override
     public boolean persistent() {
         return true;
     }

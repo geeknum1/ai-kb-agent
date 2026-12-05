@@ -154,13 +154,21 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
   endpoint:
     health:
       # 容器编排可用 /actuator/health/liveness 与 /actuator/health/readiness
       probes:
         enabled: true
       show-details: never
+  metrics:
+    tags:
+      application: ai-kb-agent
+    distribution:
+      # 检索与问答耗时直方图，便于算 P95/P99
+      percentiles-histogram:
+        aikb.rag.retrieval: true
+        aikb.rag.answer: true
   health:
     # Redis 健康由 StateStoreHealthIndicator 按 app.state.store 判断，避免 memory 模式误报 DOWN
     redis:

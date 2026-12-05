@@ -43,6 +43,7 @@ public class DocumentService {
     private final AuditService auditService;
     private final KnowledgeBaseService knowledgeBaseService;
     private final UploadStorage uploadStorage;
+    private final DocAclService docAclService;
 
     @Value("${app.doc-parse.async:true}")
     private boolean asyncParse;
@@ -110,11 +111,21 @@ public class DocumentService {
         }
         wrapper.orderByDesc(DocumentDoc::getCreateTime);
         List<DocumentDoc> documents = documentDocMapper.selectList(wrapper);
-        return documents.stream().map(this::toVO).toList();
+        // 列表也要按文档权限过滤：否则无权用户能通过文件名、切片数推断受限文档的存在
+        Set<Long> visible = new java.util.HashSet<>(
+                docAclService.filterVisible(documents.stream().map(DocumentDoc::getId).toList(),
+                        AuthContext.require()));
+        return documents.stream()
+                .filter(document -> visible.contains(document.getId()))
+                .map(this::toVO)
+                .toList();
     }
 
     public List<ChunkVO> listChunks(Long docId) {
         requireDocument(docId);
+        if (!docAclService.canView(docId, AuthContext.require())) {
+            throw new BizException(404, "文档不存在：" + docId);
+        }
         List<DocChunk> chunks = docChunkMapper.selectList(new LambdaQueryWrapper<DocChunk>()
                 .eq(DocChunk::getDocId, docId)
                 .orderByAsc(DocChunk::getChunkIndex));

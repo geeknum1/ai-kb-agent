@@ -54,6 +54,11 @@ public class InMemoryVectorStore implements VectorStore {
     }
 
     @Override
+    public List<Long> ids() {
+        return new ArrayList<>(items.keySet());
+    }
+
+    @Override
     public List<ScoredChunk> search(float[] query, int topK, double minScore, String tenantId) {
         return search(query, topK, minScore, tenantId, null);
     }

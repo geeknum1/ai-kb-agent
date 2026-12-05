@@ -163,3 +163,17 @@ CREATE TABLE IF NOT EXISTS llm_call_log (
     KEY idx_llm_user (user_id),
     KEY idx_llm_time (create_time)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+-- 文档级访问控制：没有记录 = 租户内所有可见用户都能看；有记录 = 仅列出的用户/角色可见。
+-- 单独建表而不是在 document_doc 上加列，是因为授权对象是多对多的（一篇文档可授权给多个角色/用户）。
+CREATE TABLE IF NOT EXISTS doc_acl (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    doc_id BIGINT NOT NULL,
+    tenant_id VARCHAR(64) NOT NULL,
+    subject_type VARCHAR(16) NOT NULL,
+    subject_value VARCHAR(64) NOT NULL,
+    create_time DATETIME,
+    UNIQUE KEY uk_doc_acl (doc_id, subject_type, subject_value),
+    KEY idx_doc_acl_doc (doc_id),
+    KEY idx_doc_acl_tenant (tenant_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;

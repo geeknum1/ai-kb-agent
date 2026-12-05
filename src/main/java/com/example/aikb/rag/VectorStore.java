@@ -27,6 +27,14 @@ public interface VectorStore {
     /** 按切片 id 删除向量，用于分段停用或编辑后重建。 */
     void removeByChunkIds(Collection<Long> chunkIds);
 
+    /**
+     * 列出已入库的切片 id，用于与 MySQL 做一致性巡检。
+     * 不支持列举的实现返回 null（巡检会跳过并给出提示）。
+     */
+    default List<Long> ids() {
+        return null;
+    }
+
     /** 是否支持全量扫描重排（小知识库场景）。 */
     default boolean supportsFullScan() {
         return true;
