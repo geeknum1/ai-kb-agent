@@ -49,9 +49,9 @@ public class RagService {
     /** 规范拒答话术，用于识别模型自主拒答 */
     private static final String REFUSED_MARK = "知识库中未找到相关信息";
 
-    /** 订单号/合同号/型号这类字面强特征，检索时应偏向词法命中 */
+    /** 订单号/合同号/型号/错误码这类字面强特征，检索时应偏向词法命中 */
     private static final java.util.regex.Pattern IDENTIFIER_PATTERN =
-            java.util.regex.Pattern.compile("[A-Za-z]{2,}\\d{4,}|\\d{8,}");
+            java.util.regex.Pattern.compile("[A-Za-z]{2,}\\d{4,}|\\d{5,}|[A-Za-z]{1,3}\\d{2,}");
     /** 模型换一种说法拒答时的兜底识别，避免拒答被当成有效答案返回来源 */
     private static final List<String> REFUSAL_HINTS = List.of(
             "知识库中未找到", "未找到相关信息", "没有找到相关", "资料中未提及", "资料未提及",
@@ -442,6 +442,7 @@ public class RagService {
         if (candidates.isEmpty()) {
             return List.of();
         }
+        AiProperties.Rag rag = aiProperties.getRag();
         int topK = requestTopK == null || requestTopK <= 0
                 ? config.topK()
                 : Math.min(requestTopK, 20);
@@ -454,6 +455,8 @@ public class RagService {
         }
         List<Reranker.RankedChunk> ranked = reranker.rerank(question, candidates,
                 semanticWeight, lexicalWeight);
+        // 文档级聚焦：把「整篇相关」的文档顶上来，压制只有一条碰巧相关的零散切片
+        ranked = com.example.aikb.rag.PostRankPolicy.docFocus(ranked, rag.getDocFocusWeight());
         if (log.isDebugEnabled()) {
             int limit = Math.min(10, ranked.size());
             for (int i = 0; i < limit; i++) {
@@ -463,8 +466,11 @@ public class RagService {
                         round(item.score()), round(item.semanticScore()), round(item.lexicalScore()));
             }
         }
+        // 文档锚定：给首位文档保留固定配额，剩余槽位按全局分回填，避免 5 个槽位摊给 5 篇文档
+        List<Reranker.RankedChunk> anchored = com.example.aikb.rag.PostRankPolicy
+                .docAnchor(ranked, topK, rag.getDocAnchorQuota(), rag.getDocAnchorMinGap());
         List<Reranker.RankedChunk> filtered = new ArrayList<>();
-        for (Reranker.RankedChunk item : ranked) {
+        for (Reranker.RankedChunk item : anchored) {
             if (item.score() < config.minScore()) {
                 continue;
             }
@@ -473,7 +479,8 @@ public class RagService {
                 break;
             }
         }
-        return filtered;
+        // 相对截断：头部明确时去掉明显掉队的尾部，避免凑数来源稀释上下文
+        return com.example.aikb.rag.PostRankPolicy.cutoff(filtered, rag.getScoreCutoffRatio());
     }
 
     private static boolean isIdentifierQuery(String question) {

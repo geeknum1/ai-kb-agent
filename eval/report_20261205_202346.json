@@ -1,0 +1,1850 @@
+{
+  "generated_at": "2026-12-05T20:23:46",
+  "api_base": "http://127.0.0.1:8080",
+  "mode": "retrieval",
+  "top_k": 5,
+  "total": 42,
+  "answerable": 42,
+  "unanswerable": 0,
+  "errors": 0,
+  "metrics": {
+    "retrieval_hit_rate": 0.9286,
+    "chunk_recall_at_k": 0.9286,
+    "doc_recall_at_k": 0.9762,
+    "mrr": 0.8016,
+    "ndcg_at_k": 0.8337,
+    "context_precision": 0.7048,
+    "avg_latency_ms": 30,
+    "recall_at_k": 0.9286
+  },
+  "details": [
+    {
+      "id": "v001",
+      "type": "answerable",
+      "question": "面试指南中 P0 优先级的时间占比是多少？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "source_chunks": [
+        1,
+        7,
+        2,
+        5,
+        6
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_chunk_ids": [
+        2
+      ],
+      "expected_answer": "60%",
+      "keywords": [
+        "P0",
+        "60%"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 3,
+      "ndcg": 0.5,
+      "context_precision": 1.0,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 61,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v002",
+      "type": "answerable",
+      "question": "TCC 的三大异常是什么？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        6,
+        1,
+        6
+      ],
+      "source_chunks": [
+        54,
+        19,
+        148,
+        11,
+        156
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_chunk_ids": [
+        12
+      ],
+      "expected_answer": "分支幂等、空回滚、防悬挂",
+      "keywords": [
+        "幂等",
+        "空回滚",
+        "防悬挂"
+      ],
+      "retrieval_hit": false,
+      "chunk_recall": false,
+      "doc_recall": true,
+      "hit_rank": 0,
+      "ndcg": 0.0,
+      "context_precision": 0.6,
+      "keyword_coverage": null,
+      "correct": false,
+      "elapsed_ms": 51,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v003",
+      "type": "answerable",
+      "question": "Redis 缓存穿透、击穿、雪崩分别怎么应对？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        1,
+        6,
+        6,
+        1,
+        1
+      ],
+      "source_chunks": [
+        21,
+        176,
+        120,
+        24,
+        8
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_chunk_ids": [
+        21
+      ],
+      "expected_answer": "穿透用空值缓存加布隆过滤器；击穿用分布式锁；雪崩用随机 TTL",
+      "keywords": [
+        "穿透",
+        "击穿",
+        "雪崩",
+        "布隆",
+        "随机"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.6,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 32,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v004",
+      "type": "answerable",
+      "question": "MySQL RC 和 RR 隔离级别的本质区别是什么？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        1,
+        6,
+        6,
+        6,
+        6
+      ],
+      "source_chunks": [
+        22,
+        175,
+        173,
+        126,
+        127
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_chunk_ids": [
+        22
+      ],
+      "expected_answer": "RC 是语句级快照，每次 SELECT 重新生成 read view；RR 是事务级快照，第一次 SELECT 生成",
+      "keywords": [
+        "RC",
+        "RR",
+        "快照",
+        "read view"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.2,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 47,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v005",
+      "type": "answerable",
+      "question": "Kafka 不丢消息需要生产端、Broker、消费端怎么配置？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        1,
+        6,
+        1,
+        6,
+        12
+      ],
+      "source_chunks": [
+        23,
+        180,
+        24,
+        167,
+        200
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_chunk_ids": [
+        23
+      ],
+      "expected_answer": "生产端 acks=all 加 retries；Broker min.insync.replicas；消费端手动提交",
+      "keywords": [
+        "acks",
+        "retries",
+        "Kafka"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.4,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 35,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v006",
+      "type": "answerable",
+      "question": "英文自我介绍里空窗期应该怎么带过？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "source_chunks": [
+        30,
+        56,
+        3,
+        53,
+        49
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_chunk_ids": [
+        28,
+        30
+      ],
+      "expected_answer": "主动提、一句带过、落在学习证据上",
+      "keywords": [
+        "空窗",
+        "主动",
+        "证据"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 1.0,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 30,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v007",
+      "type": "answerable",
+      "question": "ThreadLocal 的四个坑是什么？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        6,
+        6,
+        8
+      ],
+      "source_chunks": [
+        17,
+        54,
+        158,
+        173,
+        1187
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_chunk_ids": [
+        17
+      ],
+      "expected_answer": "命名误导、线程池脏读、内存泄漏、继承传递问题",
+      "keywords": [
+        "ThreadLocal",
+        "线程池",
+        "脏读"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.4,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 23,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v008",
+      "type": "answerable",
+      "question": "Spring 事务失效的场景有哪些？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        1,
+        1,
+        1,
+        36,
+        12
+      ],
+      "source_chunks": [
+        19,
+        11,
+        13,
+        1189,
+        201
+      ],
+      "expected_doc_ids": [
+        1
+      ],
+      "expected_chunk_ids": [
+        19
+      ],
+      "expected_answer": "非 public 方法、self-invocation、异常被 catch、rollbackFor 未配置、传播行为不当等 8 种",
+      "keywords": [
+        "事务失效",
+        "self-invocation",
+        "rollbackFor"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.6,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 28,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v009",
+      "type": "answerable",
+      "question": "天河区那份培训服务合同的合同编号是多少？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        2,
+        5,
+        5,
+        2,
+        2
+      ],
+      "source_chunks": [
+        57,
+        85,
+        86,
+        65,
+        66
+      ],
+      "expected_doc_ids": [
+        2
+      ],
+      "expected_chunk_ids": [
+        57
+      ],
+      "expected_answer": "C-0010746802",
+      "keywords": [
+        "C-0010746802"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.6,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 49,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v010",
+      "type": "answerable",
+      "question": "广州市天河区英小孚教育培训中心的培训费收款银行账号是多少？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        2,
+        2,
+        5,
+        2,
+        2
+      ],
+      "source_chunks": [
+        66,
+        65,
+        90,
+        61,
+        67
+      ],
+      "expected_doc_ids": [
+        2
+      ],
+      "expected_chunk_ids": [
+        66
+      ],
+      "expected_answer": "3602015029202274051，开户行为中国工商银行广州粤秀支行",
+      "keywords": [
+        "3602015029202274051",
+        "工商银行"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.8,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 30,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v011",
+      "type": "answerable",
+      "question": "合同 C-0010746802 中甲方的客服电话是多少？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        2,
+        5,
+        2,
+        2,
+        2
+      ],
+      "source_chunks": [
+        69,
+        93,
+        57,
+        68,
+        70
+      ],
+      "expected_doc_ids": [
+        2
+      ],
+      "expected_chunk_ids": [
+        69
+      ],
+      "expected_answer": "4008203018",
+      "keywords": [
+        "4008203018"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.8,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 27,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v012",
+      "type": "answerable",
+      "question": "培训合同里双方就退费事宜书面达成一致后，甲方应在多少个工作日内退还费用？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        2,
+        5,
+        2,
+        5,
+        2
+      ],
+      "source_chunks": [
+        74,
+        98,
+        72,
+        96,
+        73
+      ],
+      "expected_doc_ids": [
+        2
+      ],
+      "expected_chunk_ids": [
+        74
+      ],
+      "expected_answer": "20 个工作日内",
+      "keywords": [
+        "20",
+        "工作日"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.6,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 29,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v013",
+      "type": "answerable",
+      "question": "线上课程如果无法按时上课，需要提前多少小时取消？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        5,
+        2,
+        2,
+        5,
+        5
+      ],
+      "source_chunks": [
+        104,
+        80,
+        79,
+        103,
+        105
+      ],
+      "expected_doc_ids": [
+        2
+      ],
+      "expected_chunk_ids": [
+        80
+      ],
+      "expected_answer": "课程开始前至少提前 24 小时取消，否则不安排补偿",
+      "keywords": [
+        "24小时",
+        "取消"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 2,
+      "ndcg": 0.6309297535714575,
+      "context_precision": 0.4,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 37,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v014",
+      "type": "answerable",
+      "question": "黄埔区那份培训服务合同的合同编号是多少？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        5,
+        5,
+        2,
+        5,
+        5
+      ],
+      "source_chunks": [
+        86,
+        89,
+        57,
+        85,
+        90
+      ],
+      "expected_doc_ids": [
+        5
+      ],
+      "expected_chunk_ids": [
+        85
+      ],
+      "expected_answer": "C-0011760814",
+      "keywords": [
+        "C-0011760814"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 4,
+      "ndcg": 0.43067655807339306,
+      "context_precision": 0.8,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 24,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v015",
+      "type": "answerable",
+      "question": "合同 C-0011760814 的培训项目课程名称是什么？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        2,
+        5,
+        5,
+        5,
+        2
+      ],
+      "source_chunks": [
+        63,
+        88,
+        85,
+        89,
+        64
+      ],
+      "expected_doc_ids": [
+        5
+      ],
+      "expected_chunk_ids": [
+        88
+      ],
+      "expected_answer": "High Flyers 3",
+      "keywords": [
+        "High Flyers"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 2,
+      "ndcg": 0.6309297535714575,
+      "context_precision": 0.6,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 27,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v016",
+      "type": "answerable",
+      "question": "黄埔区培训合同约定的实际授课地点在哪里？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        5,
+        5,
+        5,
+        2,
+        5
+      ],
+      "source_chunks": [
+        89,
+        88,
+        90,
+        64,
+        86
+      ],
+      "expected_doc_ids": [
+        5
+      ],
+      "expected_chunk_ids": [
+        89
+      ],
+      "expected_answer": "黄埔区开创大道1928号120-124房（萝岗锐丰中心西南面）",
+      "keywords": [
+        "开创大道",
+        "1928"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.8,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 22,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v017",
+      "type": "answerable",
+      "question": "培训协议里线下一个课时是多少分钟？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        5,
+        5,
+        2,
+        2,
+        5
+      ],
+      "source_chunks": [
+        103,
+        104,
+        79,
+        78,
+        102
+      ],
+      "expected_doc_ids": [
+        5
+      ],
+      "expected_chunk_ids": [
+        103
+      ],
+      "expected_answer": "40 分钟",
+      "keywords": [
+        "40分钟",
+        "课时"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.6,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 25,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v018",
+      "type": "answerable",
+      "question": "线下课程开课后每季度缺课累计最多不超过几个课时可以自动顺延？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        5,
+        2,
+        5,
+        2,
+        5
+      ],
+      "source_chunks": [
+        104,
+        79,
+        103,
+        80,
+        105
+      ],
+      "expected_doc_ids": [
+        5
+      ],
+      "expected_chunk_ids": [
+        104
+      ],
+      "expected_answer": "3 个课时，超过视为放弃并扣除课时",
+      "keywords": [
+        "3",
+        "课时",
+        "缺课"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.6,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 42,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v019",
+      "type": "answerable",
+      "question": "退款时如果不能提供纸质发票原件，甲方有权从退款中扣除发票金额的百分之多少？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        5,
+        2,
+        5,
+        37,
+        2
+      ],
+      "source_chunks": [
+        107,
+        83,
+        97,
+        1199,
+        73
+      ],
+      "expected_doc_ids": [
+        5
+      ],
+      "expected_chunk_ids": [
+        107
+      ],
+      "expected_answer": "3.3%",
+      "keywords": [
+        "3.3%",
+        "发票"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.4,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 29,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v020",
+      "type": "answerable",
+      "question": "学习手册推荐用什么消息队列做文档异步解析？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        6,
+        6,
+        6,
+        6,
+        1
+      ],
+      "source_chunks": [
+        180,
+        122,
+        120,
+        152,
+        16
+      ],
+      "expected_doc_ids": [
+        6
+      ],
+      "expected_chunk_ids": [
+        122,
+        180
+      ],
+      "expected_answer": "RabbitMQ 3",
+      "keywords": [
+        "RabbitMQ",
+        "异步"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.8,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 46,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v021",
+      "type": "answerable",
+      "question": "30 天手册第一阶段（第 1—2 天）的过关标准是什么？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "source_chunks": [
+        124,
+        126,
+        127,
+        183,
+        111
+      ],
+      "expected_doc_ids": [
+        6
+      ],
+      "expected_chunk_ids": [
+        124
+      ],
+      "expected_answer": "应用启动成功，能连 MySQL/Redis/Milvus，拿到模型连通性响应",
+      "keywords": [
+        "启动",
+        "MySQL",
+        "Milvus",
+        "连通"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 1.0,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 27,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v022",
+      "type": "answerable",
+      "question": "固定长度切片建议的字符数和相邻切片重叠是多少？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        6,
+        6,
+        8,
+        6,
+        6
+      ],
+      "source_chunks": [
+        153,
+        159,
+        1184,
+        155,
+        165
+      ],
+      "expected_doc_ids": [
+        6
+      ],
+      "expected_chunk_ids": [
+        153
+      ],
+      "expected_answer": "300—500 字，重叠 50—100 字",
+      "keywords": [
+        "300",
+        "500",
+        "重叠"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.8,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 28,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v023",
+      "type": "answerable",
+      "question": "LangChain4j 的 @Tool 注解应该怎么描述工具才能让模型正确调用？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "source_chunks": [
+        169,
+        171,
+        166,
+        174,
+        190
+      ],
+      "expected_doc_ids": [
+        6
+      ],
+      "expected_chunk_ids": [
+        169,
+        170
+      ],
+      "expected_answer": "方法上加 @Tool 注解，写清方法说明与参数说明，描述越清楚模型越会正确调用",
+      "keywords": [
+        "@Tool",
+        "注解",
+        "参数说明"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 1.0,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 38,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v024",
+      "type": "answerable",
+      "question": "手册建议模型调用的重试策略是什么？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        6,
+        6,
+        8,
+        6,
+        6
+      ],
+      "source_chunks": [
+        116,
+        115,
+        1179,
+        189,
+        156
+      ],
+      "expected_doc_ids": [
+        6
+      ],
+      "expected_chunk_ids": [
+        176
+      ],
+      "expected_answer": "网络抖动、限流类错误重试 2 次并退避；参数类、鉴权类错误不重试",
+      "keywords": [
+        "重试",
+        "退避",
+        "鉴权"
+      ],
+      "retrieval_hit": false,
+      "chunk_recall": false,
+      "doc_recall": true,
+      "hit_rank": 0,
+      "ndcg": 0.0,
+      "context_precision": 0.8,
+      "keyword_coverage": null,
+      "correct": false,
+      "elapsed_ms": 23,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v025",
+      "type": "answerable",
+      "question": "全链路日志里 requestId 的作用是什么？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        6,
+        4,
+        6,
+        12,
+        6
+      ],
+      "source_chunks": [
+        178,
+        84,
+        126,
+        203,
+        174
+      ],
+      "expected_doc_ids": [
+        6
+      ],
+      "expected_chunk_ids": [
+        178
+      ],
+      "expected_answer": "每个请求生成唯一 requestId，贯穿接口、检索、工具调用、模型调用日志，出问题时凭它还原完整调用链路",
+      "keywords": [
+        "requestId",
+        "链路",
+        "日志"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.6,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 23,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v026",
+      "type": "answerable",
+      "question": "新手小词典里 RAG 的一句话解释是什么？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        6,
+        6,
+        1,
+        1,
+        1
+      ],
+      "source_chunks": [
+        190,
+        191,
+        2,
+        30,
+        22
+      ],
+      "expected_doc_ids": [
+        6
+      ],
+      "expected_chunk_ids": [
+        190
+      ],
+      "expected_answer": "检索增强生成：先从私有知识库查出相关资料，再让模型依据资料回答，减少凭空编造",
+      "keywords": [
+        "RAG",
+        "检索增强",
+        "编造"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.4,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 26,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v027",
+      "type": "answerable",
+      "question": "简历资料里 CI/CD 使用哪些工具？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        6,
+        8,
+        6,
+        6,
+        6
+      ],
+      "source_chunks": [
+        166,
+        1185,
+        115,
+        174,
+        155
+      ],
+      "expected_doc_ids": [
+        12
+      ],
+      "expected_chunk_ids": [
+        197
+      ],
+      "expected_answer": "Jenkins 和 Ansible",
+      "keywords": [
+        "Jenkins",
+        "Ansible"
+      ],
+      "retrieval_hit": false,
+      "chunk_recall": false,
+      "doc_recall": false,
+      "hit_rank": 0,
+      "ndcg": 0.0,
+      "context_precision": 0.0,
+      "keyword_coverage": null,
+      "correct": false,
+      "elapsed_ms": 30,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v028",
+      "type": "answerable",
+      "question": "简历主人本科毕业于哪所学校、什么专业？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        12,
+        2,
+        2,
+        1,
+        5
+      ],
+      "source_chunks": [
+        198,
+        58,
+        59,
+        49,
+        86
+      ],
+      "expected_doc_ids": [
+        12
+      ],
+      "expected_chunk_ids": [
+        198
+      ],
+      "expected_answer": "湖南怀化学院，计算机科学与技术专业",
+      "keywords": [
+        "怀化",
+        "计算机科学"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.2,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 21,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v029",
+      "type": "answerable",
+      "question": "核心借贷平台的跨服务分布式事务采用了什么方案？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        12,
+        12,
+        1,
+        12,
+        1
+      ],
+      "source_chunks": [
+        201,
+        202,
+        8,
+        203,
+        24
+      ],
+      "expected_doc_ids": [
+        12
+      ],
+      "expected_chunk_ids": [
+        202
+      ],
+      "expected_answer": "TCC 加本地消息表（Outbox）最终一致性，Try 冻结在贷额度、Confirm 入账",
+      "keywords": [
+        "TCC",
+        "Outbox",
+        "消息表"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 2,
+      "ndcg": 0.6309297535714575,
+      "context_precision": 0.6,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 24,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v030",
+      "type": "answerable",
+      "question": "家常番茄炒蛋这道菜是几人份？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        35,
+        35,
+        35,
+        35,
+        35
+      ],
+      "source_chunks": [
+        1164,
+        1169,
+        1168,
+        1165,
+        1166
+      ],
+      "expected_doc_ids": [
+        35
+      ],
+      "expected_chunk_ids": [
+        1164
+      ],
+      "expected_answer": "2 人份",
+      "keywords": [
+        "2人份"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 1.0,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 36,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v031",
+      "type": "answerable",
+      "question": "番茄炒蛋的蛋液里要加多少毫升温水？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        35,
+        35,
+        35,
+        35,
+        35
+      ],
+      "source_chunks": [
+        1169,
+        1165,
+        1166,
+        1167,
+        1168
+      ],
+      "expected_doc_ids": [
+        35
+      ],
+      "expected_chunk_ids": [
+        1165,
+        1166
+      ],
+      "expected_answer": "15 毫升",
+      "keywords": [
+        "15",
+        "温水"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 2,
+      "ndcg": 0.6309297535714575,
+      "context_precision": 1.0,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 44,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v032",
+      "type": "answerable",
+      "question": "番茄要在沸水里烫多久再去皮？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        35,
+        35,
+        35,
+        35,
+        35
+      ],
+      "source_chunks": [
+        1169,
+        1167,
+        1166,
+        1165,
+        1168
+      ],
+      "expected_doc_ids": [
+        35
+      ],
+      "expected_chunk_ids": [
+        1166
+      ],
+      "expected_answer": "约 20 秒",
+      "keywords": [
+        "20秒",
+        "去皮"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 3,
+      "ndcg": 0.5,
+      "context_precision": 1.0,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 21,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v033",
+      "type": "answerable",
+      "question": "番茄炒蛋剩菜冷藏保存不能超过多长时间？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        35,
+        35,
+        35,
+        35,
+        35
+      ],
+      "source_chunks": [
+        1168,
+        1169,
+        1166,
+        1164,
+        1167
+      ],
+      "expected_doc_ids": [
+        35
+      ],
+      "expected_chunk_ids": [
+        1168
+      ],
+      "expected_answer": "烹饪后 2 小时内冷藏，冷藏不超过 24 小时",
+      "keywords": [
+        "24小时",
+        "冷藏"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 1.0,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 20,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v034",
+      "type": "answerable",
+      "question": "星澜开放平台错误码 40301 是什么意思，应该怎么处理？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        36,
+        36,
+        36,
+        36,
+        36
+      ],
+      "source_chunks": [
+        1188,
+        1189,
+        1195,
+        1193,
+        1191
+      ],
+      "expected_doc_ids": [
+        36
+      ],
+      "expected_chunk_ids": [
+        1193
+      ],
+      "expected_answer": "文档向量化未完成，需轮询文档状态接口直到 status 变为 READY 再发起检索",
+      "keywords": [
+        "40301",
+        "向量化",
+        "READY"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 4,
+      "ndcg": 0.43067655807339306,
+      "context_precision": 1.0,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 25,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v035",
+      "type": "answerable",
+      "question": "星澜咖啡机显示 E02 是什么故障，怎么处理？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        40,
+        40,
+        40,
+        40,
+        36
+      ],
+      "source_chunks": [
+        1219,
+        1211,
+        1210,
+        1217,
+        1188
+      ],
+      "expected_doc_ids": [
+        40
+      ],
+      "expected_chunk_ids": [
+        1219
+      ],
+      "expected_answer": "冲煮头堵塞，执行维护-冲煮头清洗并检查研磨度是否过细",
+      "keywords": [
+        "E02",
+        "冲煮头",
+        "研磨度"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.8,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 22,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v036",
+      "type": "answerable",
+      "question": "星澜云平台企业版年付多少钱，包含多少个席位？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        41,
+        41,
+        41,
+        41,
+        36
+      ],
+      "source_chunks": [
+        1214,
+        1216,
+        1212,
+        1218,
+        1188
+      ],
+      "expected_doc_ids": [
+        41
+      ],
+      "expected_chunk_ids": [
+        1214
+      ],
+      "expected_answer": "年付 9709 元，包含 100 席位",
+      "keywords": [
+        "9709",
+        "100"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.8,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 25,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v037",
+      "type": "answerable",
+      "question": "星澜云平台私有化部署第二年起每年的维保费是多少？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        41,
+        41,
+        41,
+        41,
+        41
+      ],
+      "source_chunks": [
+        1216,
+        1220,
+        1218,
+        1214,
+        1212
+      ],
+      "expected_doc_ids": [
+        41
+      ],
+      "expected_chunk_ids": [
+        1216
+      ],
+      "expected_answer": "授权费的 18%，即每年 23040 元",
+      "keywords": [
+        "23040",
+        "18%"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 1.0,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 23,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v038",
+      "type": "answerable",
+      "question": "按 2026 版假期制度，入职满一年的员工每年有多少天年假？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        39,
+        38,
+        38,
+        39,
+        39
+      ],
+      "source_chunks": [
+        1206,
+        1201,
+        1200,
+        1204,
+        1208
+      ],
+      "expected_doc_ids": [
+        39
+      ],
+      "expected_chunk_ids": [
+        1206
+      ],
+      "expected_answer": "12 天，司龄每两年加 1 天，上限 18 天",
+      "keywords": [
+        "12",
+        "年假",
+        "18"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.6,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 26,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v039",
+      "type": "answerable",
+      "question": "按 2025 版假期制度，病假工资按基本工资的什么比例发放？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        38,
+        38,
+        39,
+        39,
+        38
+      ],
+      "source_chunks": [
+        1200,
+        1202,
+        1207,
+        1204,
+        1203
+      ],
+      "expected_doc_ids": [
+        38
+      ],
+      "expected_chunk_ids": [
+        1202
+      ],
+      "expected_answer": "70%，连续病假超过 30 天的部分按 60%",
+      "keywords": [
+        "70%",
+        "60%",
+        "病假"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 2,
+      "ndcg": 0.6309297535714575,
+      "context_precision": 0.6,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 25,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v040",
+      "type": "answerable",
+      "question": "去深圳出差住宿一晚最多能报销多少钱？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        37,
+        37,
+        37,
+        37,
+        37
+      ],
+      "source_chunks": [
+        1196,
+        1198,
+        1194,
+        1197,
+        1192
+      ],
+      "expected_doc_ids": [
+        37
+      ],
+      "expected_chunk_ids": [
+        1196
+      ],
+      "expected_answer": "一线城市每晚不超过 550 元，合住时限额上浮 30%",
+      "keywords": [
+        "550",
+        "深圳"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 1.0,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 47,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v041",
+      "type": "answerable",
+      "question": "差旅结束后多少天内必须提交报销单？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        37,
+        37,
+        37,
+        37,
+        38
+      ],
+      "source_chunks": [
+        1198,
+        1192,
+        1194,
+        1197,
+        1203
+      ],
+      "expected_doc_ids": [
+        37
+      ],
+      "expected_chunk_ids": [
+        1198
+      ],
+      "expected_answer": "15 个自然日内，超过 90 日原则上不再受理",
+      "keywords": [
+        "15",
+        "90"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 0.8,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 22,
+      "tokens": 0,
+      "error": ""
+    },
+    {
+      "id": "v042",
+      "type": "answerable",
+      "question": "星澜咖啡机除垢程序要多久，用什么除垢剂？",
+      "answer": "",
+      "refused": false,
+      "sources": [
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "source_chunks": [
+        1217,
+        1210,
+        1211,
+        1219,
+        1213
+      ],
+      "expected_doc_ids": [
+        40
+      ],
+      "expected_chunk_ids": [
+        1217
+      ],
+      "expected_answer": "约 25 分钟，500 毫升清水加 1 包柠檬酸除垢剂",
+      "keywords": [
+        "25分钟",
+        "柠檬酸"
+      ],
+      "retrieval_hit": true,
+      "chunk_recall": true,
+      "doc_recall": true,
+      "hit_rank": 1,
+      "ndcg": 1.0,
+      "context_precision": 1.0,
+      "keyword_coverage": null,
+      "correct": true,
+      "elapsed_ms": 22,
+      "tokens": 0,
+      "error": ""
+    }
+  ]
+}

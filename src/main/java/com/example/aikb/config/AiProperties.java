@@ -135,6 +135,14 @@ public class AiProperties {
         private int topK = 5;
         /** 重排融合分的阈值，低于该值视为不相关 */
         private double minScore = 0.2D;
+        /** 文档级聚焦权重：0 关闭；越大越偏向「整篇相关」的文档 */
+        private double docFocusWeight = 0.35D;
+        /** 相对分数截断：只保留不低于首位分数该比例的条目；0 关闭 */
+        private double scoreCutoffRatio = 0.80D;
+        /** 文档锚定：锚文档至少占用的槽位数（<=0 或 >=topK 关闭） */
+        private int docAnchorQuota = 4;
+        /** 文档锚定置信门槛：首位切片分须比其它文档最高分高出该比例才锚定（0 不做门槛） */
+        private double docAnchorMinGap = 0.05D;
         /** 单次请求上下文预算（Token） */
         private int maxContextTokens = 3000;
         /** 保留的最近对话轮数 */

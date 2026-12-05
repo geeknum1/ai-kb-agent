@@ -112,6 +112,14 @@ ai:
     rerank-full-scan-threshold: 1000
     top-k: 5
     min-score: 0.2
+    # 文档级聚焦权重（0 关闭）：按文档 top2 切片均分聚合，压制零散噪声切片
+    doc-focus-weight: ${DOC_FOCUS_WEIGHT:0.35}
+    # 相对分数截断（0 关闭）：只保留不低于首位分数该比例的来源
+    score-cutoff-ratio: ${SCORE_CUTOFF_RATIO:0.80}
+    # 文档锚定（0 关闭）：锚文档至少占用的槽位数，其余槽位按全局分回填
+    doc-anchor-quota: ${DOC_ANCHOR_QUOTA:4}
+    # 锚定置信门槛：首位切片分须比其它文档最高分高该比例才锚定（0 不做门槛）
+    doc-anchor-min-gap: ${DOC_ANCHOR_MIN_GAP:0.08}
     max-context-tokens: 3000
     memory-max-turns: 6
     memory-summary-enabled: true

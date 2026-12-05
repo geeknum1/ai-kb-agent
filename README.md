@@ -346,3 +346,29 @@ MRR 与 nDCG 的提升说明「正确答案排在第几位」明显变好；`doc
 mvn -q test -Dtest=SemanticRerankerTest
 python eval/rag_eval.py run --mode retrieval   # 环境变量见 README 前面的评测说明
 ```
+
+## 第四轮优化（2026-12-05）：文档锚定，压 top5 噪声
+
+上一轮 `MRR/nDCG` 拉起来了，但 `context_precision` 仍然偏低：50 题里有 22 题 top5 只有 1 条来自正确文档，其余 4 个槽位被别的文档占满（5 个槽位摊给 5 篇文档）。原因是 `docFocus` 只把整篇相关的文档整体上抬，并没有改变「一题一文档」场景下的槽位分配。
+
+- **`PostRankPolicy.docAnchor(ranked, topK, quota, minGap)`**：给首位切片所在的「锚文档」保留 `quota` 个槽位，其余槽位按全局分数回填。`minGap` 是置信门槛——首位切片分必须比其它文档最高分高出该比例才锚定，否则视为「首篇只是偶然胜出」，保持全局排序。
+- **纯锚定不可取**：先试了「只留锚文档」和「锚 + 次位文档聚合分门槛」，precision 冲到 0.818，但 `chunk_recall` 从 0.86 掉到 0.80——锚文档选错的题，正确切片（原本排 2~4 位）被挤出了窗口。配额 + 置信门槛才同时保住两者。
+- 配置项：`doc-anchor-quota`（默认 4，0 或 ≥topK 关闭）、`doc-anchor-min-gap`（默认 0.08）；compose 里可通过 `DOC_ANCHOR_QUOTA` / `DOC_ANCHOR_MIN_GAP` 覆盖，便于 A/B。
+
+参数扫描（同一份 50 题金标，还原后的库：34 篇语料 + 7 篇测试文档 / 1196 切片）：
+
+| 配置 | chunk_recall | doc_recall | MRR | nDCG | context_precision |
+| --- | --- | --- | --- | --- | --- |
+| 仅锚文档（quota=topK） | 0.80 | 0.86 | 0.7517 | 0.7639 | **0.8180** |
+| quota=3，无门槛 | 0.84 | 0.94 | 0.7667 | 0.7851 | 0.7147 |
+| quota=4，无门槛 | 0.82 | 0.92 | 0.7617 | 0.7765 | 0.7427 |
+| quota=4，gap=2% | 0.82 | 0.92 | 0.7700 | 0.7831 | 0.6827 |
+| **quota=4，gap=8%（当前默认）** | **0.86** | **0.96** | **0.7850** | **0.8043** | **0.6747** |
+| 关闭锚定（quota=0） | 0.86 | 0.96 | 0.7850 | 0.8043 | 0.6333 |
+
+前四项是同一批实验里的中间态，取尾两行做前后对比：`context_precision` 0.6333 → 0.6747（+4.1pt），`chunk_recall`/`MRR`/`nDCG` 完全持平，检索耗时 47ms → 36ms（锚定后退回提示词的切片更集中，父块去重率高）。报告 `eval/report_20261205_204627.json`（前）与 `eval/report_20261205_204946.json`（后）。
+
+### 本地测试环境注意
+
+- 本轮重建镜像时曾出现 MySQL 里 22 篇评测语料被清空、只剩 12 篇种子文档的情况，用 `backups/mysql_ai_kb_dump.sql` 还原后 `TRUNCATE ai_kb_chunks` + 重启（`VectorIndexLoader` 会自动从 MySQL 重建向量）才恢复。重建镜像前建议先 `mysqldump` 一份，或确认 `mysql-data` 卷没有随容器重建而重置。
+- 评测前务必等日志出现「父块向量预热完成」：1196 切片的库预热约 20s，预热未完成时延迟和指标都会失真。

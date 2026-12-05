@@ -42,6 +42,10 @@ services:
       JWT_SECRET: ${JWT_SECRET:-change-me-in-production-32-bytes-minimum}
       STATE_STORE: redis
       REDIS_HOST: redis
+      # 检索收尾策略可调参数：文档锚定配额（0 关闭）、相对截断比例
+      DOC_ANCHOR_QUOTA: ${DOC_ANCHOR_QUOTA:-4}
+      DOC_ANCHOR_MIN_GAP: ${DOC_ANCHOR_MIN_GAP:-0.08}
+      SCORE_CUTOFF_RATIO: ${SCORE_CUTOFF_RATIO:-0.80}
       TZ: Asia/Shanghai
     ports:
       - "8080:8080"
