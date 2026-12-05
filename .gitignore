@@ -22,3 +22,4 @@ src/main/resources/static/ai-kb-agent.apk
 # 评测产物（每轮生成，不入库；报告结论见 README）
 eval/report_*.json
 eval/dataset_v2.jsonl
+eval/dataset_clean.jsonl

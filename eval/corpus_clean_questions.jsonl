@@ -1,0 +1,40 @@
+{"id":"c01","type":"answerable","question":"员工出差 5 天需要谁审批？","doc":"01_差旅与费用报销制度.md","anchor":"3 天以上 7 天以内需部门负责人加签","expected_answer":"3 天以上 7 天以内需部门负责人加签","keywords":["部门负责人","加签"]}
+{"id":"c02","type":"answerable","question":"去北京出差住宿一晚最多报销多少？","doc":"01_差旅与费用报销制度.md","anchor":"一线城市 600 元","expected_answer":"一线城市每间每晚 600 元","keywords":["600","一线城市"]}
+{"id":"c03","type":"answerable","question":"国内出差餐补每天多少钱？","doc":"01_差旅与费用报销制度.md","anchor":"每人每天 120 元包干","expected_answer":"每人每天 120 元包干","keywords":["120","餐补"]}
+{"id":"c04","type":"answerable","question":"差旅结束后多久必须提交报销单？","doc":"01_差旅与费用报销制度.md","anchor":"10 个工作日内须在费控系统提交报销单","expected_answer":"10 个工作日内","keywords":["10 个工作日"]}
+{"id":"c05","type":"answerable","question":"自驾出差油费怎么补贴？","doc":"01_差旅与费用报销制度.md","anchor":"每公里 1.5 元补贴","expected_answer":"按每公里 1.5 元补贴，过路费停车费另计","keywords":["1.5 元","每公里"]}
+{"id":"c06","type":"answerable","question":"P0 工单首次响应时间是多久？","doc":"02_客服工单分级与响应时效.md","anchor":"| P0 | 5 分钟","expected_answer":"5 分钟","keywords":["5 分钟"]}
+{"id":"c07","type":"answerable","question":"P1 工单的目标解决时长是多少？","doc":"02_客服工单分级与响应时效.md","anchor":"| P1 | 15 分钟","expected_answer":"8 小时","keywords":["8 小时"]}
+{"id":"c08","type":"answerable","question":"工单解决后客户多久不回复算默认关闭？","doc":"02_客服工单分级与响应时效.md","anchor":"48 小时内未回复视为默认关闭","expected_answer":"48 小时","keywords":["48 小时"]}
+{"id":"c09","type":"answerable","question":"客服工程师工单一次解决率的考核要求是多少？","doc":"02_客服工单分级与响应时效.md","anchor":"工单一次解决率不低于 80%","expected_answer":"不低于 80%","keywords":["80%","一次解决率"]}
+{"id":"c10","type":"answerable","question":"申请 L3 数据权限要审批多久？","doc":"03_数据安全与权限管理规范.md","anchor":"审批周期 3 个工作日","expected_answer":"3 个工作日，权限有效期最长 6 个月","keywords":["3 个工作日"]}
+{"id":"c11","type":"answerable","question":"公司账号密码多久必须更换一次？","doc":"03_数据安全与权限管理规范.md","anchor":"每 90 天强制更换","expected_answer":"每 90 天，且不得与前 5 次重复","keywords":["90 天"]}
+{"id":"c12","type":"answerable","question":"发现数据泄露后多长时间内要上报？","doc":"03_数据安全与权限管理规范.md","anchor":"须在 1 小时内通过安全热线","expected_answer":"1 小时内","keywords":["1 小时"]}
+{"id":"c13","type":"answerable","question":"离职员工的账号什么时候停用？","doc":"03_数据安全与权限管理规范.md","anchor":"离职员工的账号在离职当日 18:00 前停用","expected_answer":"离职当日 18:00 前","keywords":["18:00","离职当日"]}
+{"id":"c14","type":"answerable","question":"错误码 40301 是什么含义？","doc":"04_云管平台OpenAPI接口说明.md","anchor":"40301","expected_answer":"资源初始化未完成，需轮询资源详情接口直到 status 为 ACTIVE","keywords":["40301","ACTIVE"]}
+{"id":"c15","type":"answerable","question":"OpenAPI 默认的每秒限流是多少？","doc":"04_云管平台OpenAPI接口说明.md","anchor":"每秒 50 次","expected_answer":"每 AppKey 每秒 50 次","keywords":["50 次"]}
+{"id":"c16","type":"answerable","question":"接口请求的时间戳允许偏差多少？","doc":"04_云管平台OpenAPI接口说明.md","anchor":"偏差不得超过 300 秒","expected_answer":"300 秒内","keywords":["300 秒"]}
+{"id":"c17","type":"answerable","question":"异步任务建议多久轮询一次？","doc":"04_云管平台OpenAPI接口说明.md","anchor":"轮询间隔建议 3 秒","expected_answer":"3 秒","keywords":["3 秒"]}
+{"id":"c18","type":"answerable","question":"智能客服的相似度阈值默认是多少？","doc":"05_智能客服机器人配置指南.md","anchor":"相似度阈值（默认 0.65","expected_answer":"0.65","keywords":["0.65"]}
+{"id":"c19","type":"answerable","question":"哪些情况会触发转人工？","doc":"05_智能客服机器人配置指南.md","anchor":"连续 2 次回答未被采纳","expected_answer":"客户主动说转人工、连续 2 次回答未被采纳、置信度低于阈值","keywords":["转人工","未被采纳"]}
+{"id":"c20","type":"answerable","question":"每个租户最多能建多少个机器人？","doc":"05_智能客服机器人配置指南.md","anchor":"最多创建 20 个机器人","expected_answer":"20 个","keywords":["20 个"]}
+{"id":"c21","type":"answerable","question":"旗舰版年付多少钱？","doc":"06_产品价格与折扣政策.md","anchor":"16309","expected_answer":"16309 元，含 200 席位","keywords":["16309"]}
+{"id":"c22","type":"answerable","question":"私有化部署第二年的维保费比例是多少？","doc":"06_产品价格与折扣政策.md","anchor":"维保费为授权费的 20%","expected_answer":"授权费的 20%，即每年 3.76 万元","keywords":["20%","3.76 万"]}
+{"id":"c23","type":"answerable","question":"订阅产品退款要扣多少手续费？","doc":"06_产品价格与折扣政策.md","anchor":"扣除 10% 手续费","expected_answer":"按剩余整月折算并扣除 10% 手续费","keywords":["10%"]}
+{"id":"c24","type":"answerable","question":"常规发布窗口是什么时间？","doc":"07_生产发布与回滚流程.md","anchor":"每周二、周四 20:00 至 23:00","expected_answer":"每周二、周四 20:00 至 23:00","keywords":["周二","周四","20:00"]}
+{"id":"c25","type":"answerable","question":"什么情况下必须立即回滚？","doc":"07_生产发布与回滚流程.md","anchor":"5xx 错误率超过 1%","expected_answer":"5xx 错误率超过 1% 持续 3 分钟、P99 延迟超基线 2 倍、核心交易成功率低于 99% 或出现资损","keywords":["5xx","1%"]}
+{"id":"c26","type":"answerable","question":"故障复盘要在多久内完成？","doc":"07_生产发布与回滚流程.md","anchor":"48 小时内完成复盘","expected_answer":"48 小时内","keywords":["48 小时"]}
+{"id":"c27","type":"answerable","question":"新员工试用期是多长时间？","doc":"08_新员工入职指引.md","anchor":"试用期为 3 个月","expected_answer":"3 个月，3 年以上合同岗位为 6 个月","keywords":["3 个月"]}
+{"id":"c28","type":"answerable","question":"工资每月几号发？","doc":"08_新员工入职指引.md","anchor":"工资于每月 15 日发放","expected_answer":"每月 15 日，遇节假日提前","keywords":["15 日"]}
+{"id":"c29","type":"answerable","question":"采购比价至少要几家供应商？","doc":"09_采购与供应商管理办法.md","anchor":"至少 3 家供应商报价","expected_answer":"3 家","keywords":["3 家"]}
+{"id":"c30","type":"answerable","question":"季度奖金系数 S 档是多少？","doc":"10_绩效考核与晋升规则.md","anchor":"S 为 1.5","expected_answer":"1.5","keywords":["1.5"]}
+{"id":"u01","type":"unanswerable","question":"云枢科技 2026 年的股票代码是多少？"}
+{"id":"u02","type":"unanswerable","question":"云枢科技的 CEO 叫什么名字？"}
+{"id":"u03","type":"unanswerable","question":"云枢科技去年营收是多少？"}
+{"id":"u04","type":"unanswerable","question":"云枢科技目前一共有多少名员工？"}
+{"id":"u05","type":"unanswerable","question":"云枢科技总部在哪个街道？"}
+{"id":"u06","type":"unanswerable","question":"云枢科技客服热线电话是多少？"}
+{"id":"u07","type":"unanswerable","question":"云枢科技完成了哪几轮融资？"}
+{"id":"u08","type":"unanswerable","question":"云枢科技拥有多少项发明专利？"}
+{"id":"u09","type":"unanswerable","question":"云枢科技员工食堂这周的菜单是什么？"}
+{"id":"u10","type":"unanswerable","question":"云枢科技年会定在哪一天？"}

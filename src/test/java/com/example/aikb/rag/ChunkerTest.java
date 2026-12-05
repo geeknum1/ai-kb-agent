@@ -59,4 +59,37 @@ class ChunkerTest {
     void blankInputReturnsEmpty() {
         assertEquals(List.of(), chunker.chunk("   ", 400, 80, "semantic"));
     }
+
+    @Test
+    void splitsLongTableAtRowBoundaryAndRepeatsHeader() {
+        StringBuilder text = new StringBuilder("# 价格表\n\n| 版本 | 月付 | 年付 |\n| --- | --- | --- |\n");
+        for (int i = 1; i <= 12; i++) {
+            text.append("| 套餐").append(i).append(" | ").append(100 + i)
+                    .append(" 元 | ").append(1000 + i).append(" 元 |\n");
+        }
+        List<ChunkPiece> pieces = chunker.chunk(text.toString(), 120, 0, "semantic");
+        assertTrue(pieces.size() > 1, "长表格应被切成多片，实际：" + pieces.size());
+        for (ChunkPiece piece : pieces) {
+            for (String line : piece.text().split("\n")) {
+                assertTrue(line.trim().startsWith("|"), "每行都应是完整表格行，实际：" + line);
+                assertTrue(line.trim().endsWith("|"), "表格行不应被截断，实际：" + line);
+            }
+        }
+        // 续片带上表头，避免「只有数据行、不知道列含义」
+        assertTrue(pieces.get(1).text().startsWith("| 版本 | 月付 | 年付 |"),
+                "续片应重复表头，实际：" + pieces.get(1).text());
+    }
+
+    @Test
+    void keepsSingleLongLineIntactWhenItFitsSize() {
+        // 一行很长的编号步骤：按行切，不应从行中间断开
+        String line1 = "1. " + "申请".repeat(30) + "。";
+        String line2 = "2. " + "审批".repeat(30) + "。";
+        List<ChunkPiece> pieces = chunker.chunk("# 流程\n\n" + line1 + "\n" + line2, 100, 0, "semantic");
+        for (ChunkPiece piece : pieces) {
+            assertFalse(piece.text().contains("申申请"), "不应把重复文本从中间截断");
+        }
+        assertTrue(pieces.stream().anyMatch(p -> p.text().contains(line1.trim())),
+                "第一行应完整出现在某个切片里");
+    }
 }

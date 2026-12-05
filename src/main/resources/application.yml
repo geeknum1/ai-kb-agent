@@ -50,8 +50,8 @@ ai:
   # 日限额（进程内计数，多实例部署时替换为 Redis）
   quota:
     enabled: true
-    daily-request-limit: 200
-    daily-token-limit: 200000
+    daily-request-limit: ${QUOTA_DAILY_REQUEST_LIMIT:200}
+    daily-token-limit: ${QUOTA_DAILY_TOKEN_LIMIT:200000}
   # 成本估算（元 / 千 token）
   cost:
     prompt-per-1k: 0.001

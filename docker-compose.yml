@@ -45,6 +45,9 @@ services:
       # 检索收尾策略可调参数：文档锚定配额（0 关闭）、相对截断比例
       DOC_ANCHOR_QUOTA: ${DOC_ANCHOR_QUOTA:-4}
       DOC_ANCHOR_MIN_GAP: ${DOC_ANCHOR_MIN_GAP:-0.08}
+      # 评测时把额度调大，避免 50 题跑一半就被日限额拦住
+      QUOTA_DAILY_REQUEST_LIMIT: ${QUOTA_DAILY_REQUEST_LIMIT:-200}
+      QUOTA_DAILY_TOKEN_LIMIT: ${QUOTA_DAILY_TOKEN_LIMIT:-200000}
       SCORE_CUTOFF_RATIO: ${SCORE_CUTOFF_RATIO:-0.80}
       TZ: Asia/Shanghai
     ports:

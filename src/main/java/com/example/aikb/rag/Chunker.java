@@ -33,7 +33,13 @@ public class Chunker {
             for (String paragraph : paragraphs) {
                 if (paragraph.length() > size) {
                     flush(result, buffer, section.title(), overlap);
-                    result.addAll(fixedChunk(paragraph, size, overlap, section.title()));
+                    if (maxLineLength(paragraph) > size) {
+                        // 单行本身超长（长代码行/无换行长文本），只能按长度硬切
+                        result.addAll(fixedChunk(paragraph, size, overlap, section.title()));
+                    } else {
+                        // 表格、编号清单这类「行即语义单元」的段落按行切，避免把一行表格从中间截断
+                        result.addAll(lineAwareChunk(paragraph, size, section.title()));
+                    }
                     continue;
                 }
                 if (buffer.length() > 0 && buffer.length() + paragraph.length() + 2 > size) {
@@ -122,6 +128,53 @@ public class Chunker {
             return DEFAULT_SECTION;
         }
         return String.join(" > ", titles);
+    }
+
+    /**
+     * 按行切分超长段落：行是最小不可分单元，适合表格与编号清单。
+     * 表格被切开时把表头（含分隔行）带到后续切片，保证续块仍然「看得懂列含义」。
+     */
+    private List<ChunkPiece> lineAwareChunk(String paragraph, int size, String title) {
+        List<ChunkPiece> pieces = new ArrayList<>();
+        String[] lines = paragraph.split("\n", -1);
+        List<String> header = tableHeader(lines);
+        StringBuilder buffer = new StringBuilder();
+        for (String line : lines) {
+            int addition = line.length() + (buffer.length() > 0 ? 1 : 0);
+            if (buffer.length() > 0 && buffer.length() + addition > size) {
+                pieces.add(new ChunkPiece(buffer.toString().trim(), title));
+                buffer.setLength(0);
+                for (String head : header) {
+                    buffer.append(head).append('\n');
+                }
+            }
+            if (buffer.length() > 0 && buffer.charAt(buffer.length() - 1) != '\n') {
+                buffer.append('\n');
+            }
+            buffer.append(line);
+        }
+        String tail = buffer.toString().trim();
+        if (!tail.isEmpty()) {
+            pieces.add(new ChunkPiece(tail, title));
+        }
+        return pieces;
+    }
+
+    /** 识别 Markdown 表头：首行为 | 开头，次行为分隔行 */
+    private static List<String> tableHeader(String[] lines) {
+        if (lines.length >= 2 && lines[0].trim().startsWith("|")
+                && lines[1].trim().matches("\\|?[\\s:|-]+\\|?")) {
+            return List.of(lines[0].trim(), lines[1].trim());
+        }
+        return List.of();
+    }
+
+    private static int maxLineLength(String text) {
+        int max = 0;
+        for (String line : text.split("\n")) {
+            max = Math.max(max, line.length());
+        }
+        return max;
     }
 
     private List<String> splitParagraphs(String body) {
