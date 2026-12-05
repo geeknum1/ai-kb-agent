@@ -1,0 +1,93 @@
+# ai-kb-agent 告警规则（Prometheus rule file）
+# 指标由 /actuator/prometheus 暴露，抓取配置示例：
+#   - job_name: ai-kb-agent
+#     metrics_path: /actuator/prometheus
+#     static_configs: [{ targets: ['app:8080'] }]
+groups:
+  - name: ai-kb-agent-availability
+    rules:
+      - alert: AiKbServiceDown
+        expr: up{job="ai-kb-agent"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "知识库服务不可用"
+          description: "{{ $labels.instance }} 已连续 2 分钟抓取失败，检查容器状态与 /actuator/health。"
+
+      - alert: AiKbHighErrorRate
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="ai-kb-agent",status=~"5.."}[5m]))
+            / sum(rate(http_server_requests_seconds_count{job="ai-kb-agent"}[5m])) > 0.02
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "5xx 比例超过 2%"
+          description: "5 分钟内 5xx 占比 {{ $value | humanizePercentage }}，先看 app 日志与模型熔断状态。"
+
+  - name: ai-kb-agent-latency
+    rules:
+      - alert: AiKbRetrievalSlow
+        expr: histogram_quantile(0.95, sum(rate(aikb_rag_retrieval_seconds_bucket[5m])) by (le)) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "检索 P95 超过 800ms"
+          description: "当前 P95 {{ $value }}s。检查向量库连接、embedding 预热是否完成、候选池是否被打满。"
+
+      - alert: AiKbAnswerSlow
+        expr: histogram_quantile(0.95, sum(rate(aikb_rag_answer_seconds_bucket[5m])) by (le)) > 10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "问答 P95 超过 10s"
+          description: "当前 P95 {{ $value }}s，多为上游模型慢或上下文过大，检查 avg_tokens 与模型侧状态。"
+
+  - name: ai-kb-agent-quality
+    rules:
+      - alert: AiKbRefusalRateSurge
+        expr: |
+          sum(rate(aikb_rag_refusal_total[15m]))
+            / clamp_min(sum(rate(aikb_rag_answer_seconds_count[15m])), 0.001) > 0.3
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "拒答率超过 30%"
+          description: "大量请求判为资料不足。先区分 reason=no_hit（检索/索引问题）与 reason=model（资料确实不足）。"
+
+      - alert: AiKbGroundingViolation
+        expr: sum(rate(aikb_rag_grounding_violation_total[10m])) > 0.2
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "出现无引用/越界引用回答"
+          description: "答案引用不可溯源，抽查 retrieval_log 与对应答案，确认是否模型幻觉或资料块编号错位。"
+
+      - alert: AiKbIndexMissing
+        expr: increase(aikb_index_missing_total[1h]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "向量库存在缺失切片"
+          description: "MySQL 有切片但向量库没有，检索会漏召回。调用 /api/admin/vector/consistency/repair 修复并排查写入失败原因。"
+
+      - alert: AiKbIndexOrphan
+        expr: increase(aikb_index_orphan_total[1h]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "向量库存在孤儿向量"
+          description: "已删除/停用切片的向量仍在库里，可能把下线内容检索出来。"
+
+      - alert: AiKbPromptInjectionDetected
+        expr: increase(aikb_security_prompt_injection_total[10m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "资料中检测到疑似提示词注入"
+          description: "外部上传文档含指令性语句。已按正文处理并加固提示，仍需人工确认文档来源。"
