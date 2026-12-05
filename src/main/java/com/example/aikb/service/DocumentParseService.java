@@ -22,7 +22,6 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -46,6 +45,7 @@ public class DocumentParseService {
     private final EmbeddingClient embeddingClient;
     private final VectorStore vectorStore;
     private final AiProperties aiProperties;
+    private final UploadStorage uploadStorage;
 
     @Async("docParseExecutor")
     public void submit(Long docId) {
@@ -68,7 +68,7 @@ public class DocumentParseService {
         documentDocMapper.updateById(document);
 
         try {
-            byte[] bytes = Files.readAllBytes(Paths.get(document.getStoragePath()));
+            byte[] bytes = Files.readAllBytes(uploadStorage.resolve(document.getStoragePath()));
             String text = textCleaner.clean(textExtractor.extract(document.getFileName(), bytes));
             AiProperties.Rag rag = aiProperties.getRag();
             if (text.length() < rag.getMinChunkLength()) {
@@ -137,6 +137,37 @@ public class DocumentParseService {
         }
     }
 
+    /**
+     * 把第三方解析库的英文异常翻译成用户可操作的中文提示：
+     * 加密 PDF、压缩炸弹、格式不支持这些是用户侧能自己处理的问题，不该原样抛英文堆栈。
+     * 业务校验信息（“文档内容过短”等）本来就是中文，原样保留。
+     */
+    private static String friendlyError(Throwable error) {
+        if (error == null) {
+            return "解析失败";
+        }
+        String raw = error.getMessage() == null ? "" : error.getMessage().trim();
+        String lower = raw.toLowerCase(java.util.Locale.ROOT);
+        if (lower.contains("cannot decrypt pdf") || lower.contains("password is incorrect")
+                || lower.contains("encrypted")) {
+            return "PDF 已加密或带密码保护，请上传无密码版本后重新解析";
+        }
+        if (lower.contains("zip bomb") || lower.contains("min inflate ratio")) {
+            return "文件压缩比异常（疑似超大表格或压缩炸弹），请拆分或另存为普通 xlsx 后再上传";
+        }
+        if (lower.contains("unsupported") || lower.contains("no extractor")
+                || lower.contains("cannot detect")) {
+            return "该文件格式暂不支持解析，建议另存为 pdf/docx/txt 后重试";
+        }
+        if (raw.isEmpty()) {
+            return "解析失败，未提取到可用文本（可能是扫描件、空文件或图片无文字）";
+        }
+        if (raw.chars().anyMatch(c -> c >= 0x4E00 && c <= 0x9FFF)) {
+            return raw;
+        }
+        return "解析失败：" + raw.substring(0, Math.min(200, raw.length()));
+    }
+
     private Set<String> loadExistingHashes(String tenantId) {
         List<DocChunk> chunks = docChunkMapper.selectList(new LambdaQueryWrapper<DocChunk>()
                 .eq(DocChunk::getTenantId, tenantId)
@@ -155,8 +186,7 @@ public class DocumentParseService {
         vectorStore.removeByDocId(document.getId());
         document.setStatus("FAILED");
         document.setChunkCount(0);
-        String message = error == null || error.getMessage() == null
-                ? "解析失败" : error.getMessage();
+        String message = friendlyError(error);
         document.setErrorMessage(message.length() <= 500 ? message : message.substring(0, 500));
         document.setUpdateTime(LocalDateTime.now());
         documentDocMapper.updateById(document);

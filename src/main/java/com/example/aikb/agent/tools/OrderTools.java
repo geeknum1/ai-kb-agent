@@ -24,7 +24,7 @@ public class OrderTools {
         return toolSupport.run("queryOrderStatus", orderNo, memoryId, () -> {
             AgentContext context = AgentContextHolder.get(memoryId);
             BusinessDataService.OrderInfo order = businessDataService.findOrder(orderNo)
-                    .orElseThrow(() -> new IllegalArgumentException("未找到单据 " + orderNo));
+                    .orElseThrow(() -> new BizException(404, "未找到单据 " + orderNo + "，请核对单号"));
             if (context != null && !order.tenantId().equalsIgnoreCase(context.tenantId())) {
                 throw new BizException(403, "无权查看该租户的单据");
             }

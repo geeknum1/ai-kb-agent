@@ -2,6 +2,7 @@ package com.example.aikb.agent.tools;
 
 import com.example.aikb.agent.BusinessDataService;
 import com.example.aikb.agent.ToolSupport;
+import com.example.aikb.common.BizException;
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 import dev.langchain4j.agent.tool.ToolMemoryId;
@@ -21,7 +22,7 @@ public class CustomerTools {
                                        @P("客户姓名、客户编号或手机号，例如 李娜") String keyword) {
         return toolSupport.run("queryCustomerProfile", keyword, memoryId, () -> {
             BusinessDataService.CustomerInfo customer = businessDataService.findCustomer(keyword)
-                    .orElseThrow(() -> new IllegalArgumentException("未找到客户 " + keyword));
+                    .orElseThrow(() -> new BizException(404, "未找到客户 " + keyword));
             return """
                     客户编号：%s
                     客户姓名：%s

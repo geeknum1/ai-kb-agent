@@ -283,3 +283,27 @@ Agent 编排：
 mvn test -Dtest=ChunkerTest,LocalRerankerTest,PreviewTokenServiceTest
 python eval/rag_eval.py run --mode retrieval --limit 30   # 先拿 recall@5 / MRR 基线
 ```
+
+## 第二轮优化记录（2026-12-05）
+
+本轮聚焦「换了运行环境就坏」和「失败原因看不懂」两类问题，全部已在容器内实际重跑验证。
+
+- **存储路径容器化兼容**：`document_doc.storage_path` 改为只存文件名，解析时按 `app.upload-dir` 定位；历史数据里的宿主机绝对路径（`D:\...\uploads\x.pdf`）按文件名回落查找。修掉了 Linux 容器里反斜杠不是分隔符、整条路径被当成文件名的问题——修复前容器内「重新解析 / 删除」必然报文件不存在，修复后 FAILED 状态的 md 文档成功重解析入库 9 个切片。
+- **解析失败原因可读化**：加密 PDF、压缩炸弹 xlsx、格式不支持等英文异常统一翻译成可操作中文（“PDF 已加密或带密码保护，请上传无密码版本后重新解析”）；业务校验信息（内容过短等）原样保留。
+- **失败信息可清空**：`error_message` 改为 `FieldStrategy.ALWAYS` 更新，重新解析成功后不再残留上一次的红色错误提示。
+- **工具错误契约显式化**：`AiServices` 显式配置 `toolArgumentsErrorHandler` 与 `toolExecutionErrorHandler`，模型参数不合法时把原因回给模型自我纠正，工具内部异常一律脱敏（不把路径、SQL、下游响应喂给模型），启动日志里的 ToolErrorHandlingNotice 警告消失。
+- **业务语义与参数错误分离**：「未找到单据 / 未找到客户 / 需先建审批 / 证据不足」改抛 `BizException`，不再被统一包装成“参数不合法：未找到单据”，模型和用户看到的是可直接执行的提示。
+- **检索候选同文去重**：融合后按文本哈希去重（入库阶段已按内容哈希跳过重复切片，这里是手动改切片、跨库导入等场景的兜底），并补充编号类提问（订单号、型号）自动上调词法权重。
+
+当前检索基线（容器内，50 道可答题全量）：`chunk_recall@5=0.84`、`doc_recall@5=0.98`、`MRR=0.7287`、`nDCG@5=0.7557`、`context_precision=0.476`、平均检索 33ms。
+
+### 本地 Docker 运行
+
+本机 3306 被 MySQL80 服务占用时，用覆盖文件把容器 MySQL 映射到 3307，应用仍走 compose 网络：
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.local.yml down
+```
+
+迁移已有数据：`mysqldump ... ai_kb > dump.sql` 后在容器里 `mysql ai_kb < dump.sql`；pgvector 与 redis 直接复用原数据卷即可。

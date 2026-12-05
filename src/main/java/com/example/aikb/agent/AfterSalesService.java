@@ -1,5 +1,7 @@
 package com.example.aikb.agent;
 
+import com.example.aikb.common.BizException;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -105,18 +107,18 @@ public class AfterSalesService {
         }
         ReturnEvaluation evaluation = evaluate(order, reason, items);
         if (!evaluation.eligible()) {
-            throw new IllegalArgumentException(evaluation.message());
+            throw new BizException(409, evaluation.message());
         }
         if (evaluation.requiresApproval()) {
             ApprovalTask approval = approvalTaskNo == null || approvalTaskNo.isBlank()
                     ? null : approvals.get(tenantId + "|" + order.orderNo() + "|" + reason);
             if (approval == null || !approval.taskNo().equalsIgnoreCase(approvalTaskNo.trim())) {
-                throw new IllegalArgumentException("该退货需先创建审批任务，请先调用 createApprovalTask");
+                throw new BizException(409, "该退货需先创建审批任务，请先调用 createApprovalTask");
             }
         }
         int required = evaluation.requiredEvidence().size();
         if (evidenceCount < required) {
-            throw new IllegalArgumentException("证据不足，需提供 " + required + " 项："
+            throw new BizException(400, "证据不足，需提供 " + required + " 项："
                     + String.join("、", evaluation.requiredEvidence()));
         }
         ReturnTask task = new ReturnTask(

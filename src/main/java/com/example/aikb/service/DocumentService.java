@@ -26,7 +26,6 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -43,9 +42,7 @@ public class DocumentService {
     private final VectorStore vectorStore;
     private final AuditService auditService;
     private final KnowledgeBaseService knowledgeBaseService;
-
-    @Value("${app.upload-dir:./uploads}")
-    private String uploadDir;
+    private final UploadStorage uploadStorage;
 
     @Value("${app.doc-parse.async:true}")
     private boolean asyncParse;
@@ -77,15 +74,7 @@ public class DocumentService {
         // 同一租户同名文档重复上传：先清理旧切片与旧向量，避免新旧内容混杂
         removeExistingDocument(originalName, effectiveUploader, effectiveTenant);
 
-        Path storedPath;
-        try {
-            Path dir = Paths.get(uploadDir).toAbsolutePath().normalize();
-            Files.createDirectories(dir);
-            storedPath = dir.resolve(UUID.randomUUID().toString().replace("-", "") + "." + extension);
-            Files.write(storedPath, bytes);
-        } catch (IOException e) {
-            throw new BizException(500, "文件保存失败：" + e.getMessage());
-        }
+        String storedName = uploadStorage.store(extension, bytes);
 
         DocumentDoc document = new DocumentDoc();
         document.setFileName(originalName);
@@ -93,7 +82,7 @@ public class DocumentService {
         document.setFileSize((long) bytes.length);
         document.setChunkCount(0);
         document.setStatus("PENDING");
-        document.setStoragePath(storedPath.toString());
+        document.setStoragePath(storedName);
         document.setUploader(effectiveUploader);
         document.setTenantId(effectiveTenant);
         document.setKbId(effectiveKbId);
@@ -166,13 +155,7 @@ public class DocumentService {
         docChunkMapper.delete(new LambdaQueryWrapper<DocChunk>().eq(DocChunk::getDocId, document.getId()));
         vectorStore.removeByDocId(document.getId());
         documentDocMapper.deleteById(document.getId());
-        if (document.getStoragePath() != null) {
-            try {
-                Files.deleteIfExists(Paths.get(document.getStoragePath()));
-            } catch (IOException e) {
-                log.warn("删除本地文件失败：{}", document.getStoragePath());
-            }
-        }
+        uploadStorage.deleteQuietly(document.getStoragePath());
     }
 
     private void removeExistingDocument(String fileName, String uploader, String tenantId) {

@@ -14,9 +14,11 @@ import com.example.aikb.model.dto.AskRequest;
 import com.example.aikb.model.dto.AskResponse;
 import com.example.aikb.rag.ChunkVector;
 import com.example.aikb.rag.EmbeddingClient;
+import com.example.aikb.rag.HashUtil;
 import com.example.aikb.rag.Reranker;
 import com.example.aikb.rag.RetrievalHit;
 import com.example.aikb.rag.ScoredChunk;
+import com.example.aikb.rag.TextCleaner;
 import com.example.aikb.rag.VectorStore;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -45,6 +47,10 @@ public class RagService {
 
     /** 规范拒答话术，用于识别模型自主拒答 */
     private static final String REFUSED_MARK = "知识库中未找到相关信息";
+
+    /** 订单号/合同号/型号这类字面强特征，检索时应偏向词法命中 */
+    private static final java.util.regex.Pattern IDENTIFIER_PATTERN =
+            java.util.regex.Pattern.compile("[A-Za-z]{2,}\\d{4,}|\\d{8,}");
     /** 模型换一种说法拒答时的兜底识别，避免拒答被当成有效答案返回来源 */
     private static final List<String> REFUSAL_HINTS = List.of(
             "知识库中未找到", "未找到相关信息", "没有找到相关", "资料中未提及", "资料未提及",
@@ -66,6 +72,7 @@ public class RagService {
     private final KnowledgeBaseService knowledgeBaseService;
     private final PromptTemplateRenderer promptTemplateRenderer;
     private final RetrievalLogService retrievalLogService;
+    private final TextCleaner textCleaner;
 
     public AskResponse ask(AskRequest request) {
         long start = System.currentTimeMillis();
@@ -368,6 +375,7 @@ public class RagService {
                 ? keywordRecallService.recall(question, recallCount, tenantId, docIds)
                 : List.of();
         List<ScoredChunk> candidates = fuseByRrf(vectorHits, keywordHits, Math.max(recallCount, 40));
+        candidates = dedupeByText(candidates);
         return selectByRerank(question, candidates, config, requestTopK);
     }
 
@@ -401,6 +409,30 @@ public class RagService {
         return merged;
     }
 
+    /**
+     * 同文去重：同一份资料被重复上传、或不同版本的合同正文一致时，
+     * 这些几乎相同的切片会成片占满 topK，把真正补充信息的位置挤掉。
+     * 候选已按融合分降序，保留首个即可。
+     */
+    private List<ScoredChunk> dedupeByText(List<ScoredChunk> candidates) {
+        if (candidates.size() < 2) {
+            return candidates;
+        }
+        Map<String, ScoredChunk> unique = new LinkedHashMap<>();
+        for (ScoredChunk candidate : candidates) {
+            if (candidate.chunk() == null || candidate.chunk().text() == null) {
+                continue;
+            }
+            String key = HashUtil.sha256Hex(textCleaner.normalize(candidate.chunk().text()));
+            unique.putIfAbsent(key, candidate);
+        }
+        if (unique.size() == candidates.size()) {
+            return candidates;
+        }
+        log.debug("候选同文去重：{} -> {}", candidates.size(), unique.size());
+        return new ArrayList<>(unique.values());
+    }
+
     private List<Reranker.RankedChunk> selectByRerank(String question,
                                                       List<ScoredChunk> candidates,
                                                       AppConfigService.EffectiveConfig config,
@@ -411,8 +443,15 @@ public class RagService {
         int topK = requestTopK == null || requestTopK <= 0
                 ? config.topK()
                 : Math.min(requestTopK, 20);
+        // 编号类提问（订单号、条款号、型号）靠字面命中更准，此时把词法权重上调
+        double semanticWeight = config.semanticWeight();
+        double lexicalWeight = config.lexicalWeight();
+        if (isIdentifierQuery(question) && lexicalWeight < 0.8D) {
+            lexicalWeight = Math.min(0.8D, lexicalWeight + 0.15D);
+            semanticWeight = Math.max(0D, 1D - lexicalWeight);
+        }
         List<Reranker.RankedChunk> ranked = reranker.rerank(question, candidates,
-                config.semanticWeight(), config.lexicalWeight());
+                semanticWeight, lexicalWeight);
         if (log.isDebugEnabled()) {
             int limit = Math.min(10, ranked.size());
             for (int i = 0; i < limit; i++) {
@@ -433,6 +472,10 @@ public class RagService {
             }
         }
         return filtered;
+    }
+
+    private static boolean isIdentifierQuery(String question) {
+        return question != null && IDENTIFIER_PATTERN.matcher(question).find();
     }
 
     private String buildUserPrompt(List<Reranker.RankedChunk> hits, String question,

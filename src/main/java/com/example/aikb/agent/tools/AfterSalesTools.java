@@ -178,7 +178,7 @@ public class AfterSalesTools {
 
     private BusinessDataService.OrderInfo requireOrder(String orderNo, String memoryId) {
         BusinessDataService.OrderInfo order = businessDataService.findOrder(orderNo)
-                .orElseThrow(() -> new IllegalArgumentException("未找到单据 " + orderNo));
+                .orElseThrow(() -> new BizException(404, "未找到单据 " + orderNo + "，请核对单号"));
         AgentContext context = AgentContextHolder.get(memoryId);
         if (context != null && !order.tenantId().equalsIgnoreCase(context.tenantId())) {
             throw new BizException(403, "无权查看该租户的单据");

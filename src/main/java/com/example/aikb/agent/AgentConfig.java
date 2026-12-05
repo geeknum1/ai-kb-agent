@@ -15,6 +15,8 @@ import dev.langchain4j.model.chat.StreamingChatModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 import dev.langchain4j.model.openai.OpenAiStreamingChatModel;
 import dev.langchain4j.service.AiServices;
+import dev.langchain4j.service.tool.ToolArgumentsErrorHandler;
+import dev.langchain4j.service.tool.ToolExecutionErrorHandler;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
@@ -110,6 +112,12 @@ public class AgentConfig {
                 .tools(orderTools, ruleTools, knowledgeTools, customerTools, afterSalesTools)
                 .chatMemoryProvider(memoryId -> memories.computeIfAbsent(memoryId,
                         key -> MessageWindowChatMemory.withMaxMessages(20)))
+                // 模型生成的参数不合法时把原因回给它，让它自己纠正后重试；
+                // 工具内部异常一律不原文外泄（可能含路径、SQL、下游响应），只给脱敏提示。
+                .toolArgumentsErrorHandler(ToolArgumentsErrorHandler.sendExceptionMessageToLlm())
+                .toolExecutionErrorHandler(ToolExecutionErrorHandler
+                        .sendGenericMessageToLlmUnlessVisibleToLlm(
+                                "工具执行失败，请如实告知用户该信息暂时无法获取，不要用相同参数重复调用。"))
                 .systemMessageProvider(memoryId -> buildSystemMessage(memoryId))
                 .build();
     }
