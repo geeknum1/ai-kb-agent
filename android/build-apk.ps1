@@ -43,7 +43,7 @@ if ($LASTEXITCODE -ne 0) { throw 'aapt2 link failed' }
 Write-Host '[3/5] compile java'
 $javaFiles = Get-ChildItem (Join-Path $root 'app\src\main\java') -Recurse -Filter *.java |
     ForEach-Object { $_.FullName }
-& javac -encoding UTF-8 -source 8 -target 8 -bootclasspath $androidJar `
+& javac -encoding UTF-8 -source 8 -target 8 -classpath $androidJar `
     -d (Join-Path $out 'classes') $javaFiles
 if ($LASTEXITCODE -ne 0) { throw 'javac failed' }
 

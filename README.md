@@ -307,3 +307,13 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml down
 ```
 
 迁移已有数据：`mysqldump ... ai_kb > dump.sql` 后在容器里 `mysql ai_kb < dump.sql`；pgvector 与 redis 直接复用原数据卷即可。
+
+## 安卓原生客户端（2026-12-05）
+
+`android/` 是**不套 WebView** 的原生客户端：单个 `Activity` + 纯代码构建 View（LinearLayout / ScrollView / EditText / 自绘气泡），网络层用 `HttpURLConnection` + `org.json`，不引 androidx、不引 OkHttp。配色直接对齐 `app.css` 的暖纸主题（底 `#faf7f0`、主强调 `#9e3b22`、圆角 18px、衬线标题）。
+
+- 四个页面：知识问答（答案 + 来源切片、分数）、业务 Agent（答案 + 工具调用链、耗时）、知识库（文档列表状态 + 命中测试）、我的（用户资料、服务地址、退出登录）。
+- 服务地址默认 `http://192.168.0.103:8080`，登录页与「我的」页都能改，手机和电脑在同一 Wi-Fi 即可。
+- 构建不需要 Gradle：`cd android; powershell -ExecutionPolicy Bypass -File .\build-apk.ps1`，产物 `android\dist\ai-kb-agent.apk`（debug 签名，minSdk 24 / target 35）。
+- 安装包同步发布在应用根路径：`http://<服务器地址>:8080/ai-kb-agent.apk`，手机浏览器直接下载安装（需允许「安装未知来源应用」）。
+- 编译注意：`javac` 要用 `-classpath` 指向 `android.jar`；用 `-bootclasspath` 会因 android.jar 缺 `java.lang.invoke.LambdaMetafactory` 导致 Lambda 编译失败。

@@ -17,3 +17,4 @@ android/out/
 android/dist/
 android/debug.keystore
 src/main/resources/static/download/
+src/main/resources/static/ai-kb-agent.apk
