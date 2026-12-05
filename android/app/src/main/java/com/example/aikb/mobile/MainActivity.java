@@ -131,7 +131,7 @@ public class MainActivity extends Activity {
         page.addView(card, cardParams);
 
         card.addView(fieldLabel("服务地址"));
-        final EditText server = input(Api.baseUrl, "http://192.168.0.103:8080");
+        final EditText server = input(Api.baseUrl, "http://106.55.27.83");
         server.setInputType(InputType.TYPE_TEXT_VARIATION_URI);
         server.setSingleLine(true);
         card.addView(server);
@@ -646,7 +646,7 @@ public class MainActivity extends Activity {
             cardParams.topMargin = dp(8);
             meView.addView(card, cardParams);
             card.addView(label("App 通过该地址访问后端，改完保存后重新登录生效。", 11, C_FAINT, false, false));
-            serverInput = input(Api.baseUrl, "http://192.168.0.103:8080");
+            serverInput = input(Api.baseUrl, "http://106.55.27.83");
             serverInput.setSingleLine(true);
             LinearLayout.LayoutParams sp = match();
             sp.topMargin = dp(10);

@@ -17,7 +17,7 @@ import java.util.zip.GZIPInputStream;
 final class Api {
 
     /** 默认指向运行中的服务（与本机控制台同一个后端） */
-    static String baseUrl = "http://192.168.0.103:8080";
+    static String baseUrl = "http://106.55.27.83";
     static String token;
 
     static class ApiError extends Exception {
