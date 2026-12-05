@@ -9,7 +9,12 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * 重排路由：按配置选择本地 BM25 融合或远程重排，远程失败自动回退本地。
+ * 重排路由：
+ * <ul>
+ *   <li>{@code semantic}（默认）——父块粒度的向量语义重排，本地 ONNX 推理，无需外部服务</li>
+ *   <li>{@code http} ——远程 cross-encoder rerank，失败自动回退语义重排</li>
+ *   <li>{@code local} ——纯 BM25 词法重排，最省算力，用于对照与兜底降级</li>
+ * </ul>
  */
 @Slf4j
 @Primary
@@ -18,6 +23,7 @@ import java.util.List;
 public class RerankerRouter implements Reranker {
 
     private final LocalReranker localReranker;
+    private final SemanticReranker semanticReranker;
     private final HttpReranker httpReranker;
     private final AiProperties aiProperties;
 
@@ -34,9 +40,23 @@ public class RerankerRouter implements Reranker {
             try {
                 return httpReranker.rerank(query, candidates, semanticWeight, lexicalWeight);
             } catch (Exception e) {
-                log.warn("远程重排失败，回退本地重排：{}", e.getMessage());
+                log.warn("远程重排失败，回退语义重排：{}", e.getMessage());
+                return semantic(query, candidates, semanticWeight, lexicalWeight);
             }
         }
-        return localReranker.rerank(query, candidates, semanticWeight, lexicalWeight);
+        if ("local".equalsIgnoreCase(provider)) {
+            return localReranker.rerank(query, candidates, semanticWeight, lexicalWeight);
+        }
+        return semantic(query, candidates, semanticWeight, lexicalWeight);
+    }
+
+    private List<RankedChunk> semantic(String query, List<ScoredChunk> candidates,
+                                       double semanticWeight, double lexicalWeight) {
+        try {
+            return semanticReranker.rerank(query, candidates, semanticWeight, lexicalWeight);
+        } catch (Exception e) {
+            log.warn("语义重排失败，回退词法重排：{}", e.getMessage());
+            return localReranker.rerank(query, candidates, semanticWeight, lexicalWeight);
+        }
     }
 }

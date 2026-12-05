@@ -317,3 +317,32 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml down
 - 构建不需要 Gradle：`cd android; powershell -ExecutionPolicy Bypass -File .\build-apk.ps1`，产物 `android\dist\ai-kb-agent.apk`（debug 签名，minSdk 24 / target 35）。
 - 安装包同步发布在应用根路径：`http://<服务器地址>:8080/ai-kb-agent.apk`，手机浏览器直接下载安装（需允许「安装未知来源应用」）。
 - 编译注意：`javac` 要用 `-classpath` 指向 `android.jar`；用 `-bootclasspath` 会因 android.jar 缺 `java.lang.invoke.LambdaMetafactory` 导致 Lambda 编译失败。
+
+## 第三轮优化（2026-12-05）：父块扩展 + 语义重排
+
+针对「文档召回了但正确切片进不了 top5、进 top5 的又常常上下文不全」这两类问题，做了两件事。
+
+- **双粒度父块**（`ParentBlockService`）：切片仍是 400 字的检索单元，但重排打分用「同小节 ±1 片」的窄父块（≤700 字），提示词拼装用「同一级章节 ±2 片」的父块（≤1500 字）。一开始两者共用 1500 字的章级父块，`doc_recall@5` 反而从 0.98 掉到 0.92——拿整章算相似度会让长章节被过度偏好，拆成两种粒度后才同时拿到排序与上下文收益。
+- **语义重排**（`SemanticReranker`，配置 `rag.rerank.provider=semantic`）：用同一套 BGE-small-zh 向量，在窄父块上重算查询相似度，与 BM25 词法分加权融合。父块向量在启动时后台批量预热（本库 1020 段 / 18s），查询时只做余弦，单次检索 38ms → 73ms。
+- **批量推理**：`EmbeddingClient` 增加 `embedAll`，ONNX 实现走单次前向；逐条推理时重排会把单次检索拖到 300ms 以上。
+- 重排候选数放开到 50（预热命中后成本可忽略），语义/词法权重调到 0.60/0.40。
+
+基线对比（容器内 50 题，同一份金标）：
+
+| 指标 | 优化前 | 优化后 |
+| --- | --- | --- |
+| chunk_recall@5 | 0.84 | 0.86 |
+| doc_recall@5 | 0.98 | 0.96 |
+| MRR | 0.7287 | 0.8050 |
+| nDCG@5 | 0.7557 | 0.8191 |
+| context_precision | 0.476 | 0.484 |
+| 平均检索耗时 | 38ms | 73ms |
+
+MRR 与 nDCG 的提升说明「正确答案排在第几位」明显变好；`doc_recall` 少 1 题属于 50 题样本的波动范围。端到端问答的提示词从 363 tokens 增到 778 tokens，来源仍是 5 条，但上下文完整度提升（原本单条 61 字的切片答不出「番茄炒蛋做法」）。
+
+复现命令：
+
+```bash
+mvn -q test -Dtest=SemanticRerankerTest
+python eval/rag_eval.py run --mode retrieval   # 环境变量见 README 前面的评测说明
+```

@@ -100,11 +100,11 @@ ai:
     recall-top-n: 50
     # 混合检索：向量召回 + BM25 关键词召回，按权重融合
     hybrid-enabled: true
-    semantic-weight: 0.45
-    lexical-weight: 0.55
+    semantic-weight: 0.60
+    lexical-weight: 0.40
     # 重排：local=本地 BM25 融合；http=远程 rerank 服务（失败自动回退本地）
     rerank:
-      provider: ${RERANK_PROVIDER:local}
+      provider: ${RERANK_PROVIDER:semantic}
       endpoint: ${RERANK_ENDPOINT:}
       timeout-seconds: 5
       max-documents: 50

@@ -15,6 +15,7 @@ import com.example.aikb.model.dto.AskResponse;
 import com.example.aikb.rag.ChunkVector;
 import com.example.aikb.rag.EmbeddingClient;
 import com.example.aikb.rag.HashUtil;
+import com.example.aikb.rag.ParentBlockService;
 import com.example.aikb.rag.Reranker;
 import com.example.aikb.rag.RetrievalHit;
 import com.example.aikb.rag.ScoredChunk;
@@ -73,6 +74,7 @@ public class RagService {
     private final PromptTemplateRenderer promptTemplateRenderer;
     private final RetrievalLogService retrievalLogService;
     private final TextCleaner textCleaner;
+    private final ParentBlockService parentBlockService;
 
     public AskResponse ask(AskRequest request) {
         long start = System.currentTimeMillis();
@@ -517,28 +519,39 @@ public class RagService {
     }
 
     /**
-     * 相邻切片合并、同文档限额：避免同一章节的连续片段重复占用上下文预算。
+     * 相邻切片合并、父块扩展、同文档限额：
+     * 命中切片只用来自「定位」，真正进提示词的是它所在的父块——把被切散的条件、代码、输出补回来，
+     * 同时按父块窗口去重，避免同一段上下文被多个命中切片重复拼接。
      */
     private List<ContextBlock> mergeBlocks(List<Reranker.RankedChunk> hits) {
         Map<Long, Integer> perDoc = new LinkedHashMap<>();
         Map<Long, ContextBlock> lastByDoc = new LinkedHashMap<>();
+        Set<String> usedWindows = new HashSet<>();
         List<ContextBlock> blocks = new ArrayList<>();
         for (Reranker.RankedChunk hit : hits) {
             ChunkVector chunk = hit.chunk();
+            String window = parentBlockService.windowKey(chunk.docId(), chunk.chunkIndex());
+            if (usedWindows.contains(window)) {
+                continue;
+            }
             ContextBlock last = lastByDoc.get(chunk.docId());
             if (last != null && chunk.chunkIndex() == last.lastChunkIndex + 1 && last.segments < 2) {
                 last.text = last.text + "\n\n" + chunk.text();
                 last.lastChunkIndex = chunk.chunkIndex();
                 last.segments++;
+                usedWindows.add(window);
                 continue;
             }
             if (perDoc.merge(chunk.docId(), 1, Integer::sum) > 2) {
                 continue;
             }
+            String expanded = parentBlockService.parentText(
+                    chunk.docId(), chunk.chunkIndex(), chunk.sectionTitle(), chunk.text());
             ContextBlock block = new ContextBlock(chunk.docId(), chunk.fileName(),
-                    chunk.sectionTitle(), chunk.chunkIndex(), chunk.text());
+                    chunk.sectionTitle(), chunk.chunkIndex(), expanded);
             blocks.add(block);
             lastByDoc.put(chunk.docId(), block);
+            usedWindows.add(window);
         }
         return blocks;
     }
