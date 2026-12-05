@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $sdk = Join-Path $env:LOCALAPPDATA 'Android\Sdk'
@@ -35,7 +35,7 @@ if ($LASTEXITCODE -ne 0) { throw 'aapt2 compile failed' }
 Write-Host '[2/5] link apk'
 & (Join-Path $buildTools 'aapt2.exe') link -o $baseApk -I $androidJar `
     --manifest $manifest `
-    --min-sdk-version 24 --target-sdk-version 35 `
+    --min-sdk-version 24 --target-sdk-version 33 `
     --version-code 1 --version-name 1.0 `
     $resZip
 if ($LASTEXITCODE -ne 0) { throw 'aapt2 link failed' }
@@ -62,7 +62,20 @@ if ($existing) { $existing.Delete() }
     $zip, (Join-Path $out 'dex\classes.dex'), 'classes.dex') | Out-Null
 $zip.Dispose()
 
-Write-Host '[5/5] sign'
+Write-Host '[5/6] zipalign'
+# 4 字节对齐；resources.arsc 必须未压缩且对齐，否则 Android 11+ / HarmonyOS 直接判为无效安装包
+# 用 Start-Process 传参数组，避免 PowerShell 直接调用时静默丢参
+$zipalign = "$buildTools\zipalign.exe"
+$alignedPath = "$out\base-aligned.apk"
+$alignProc = Start-Process -FilePath $zipalign -NoNewWindow -Wait -PassThru `
+    -ArgumentList @('-f', '-p', '4', $baseApk, $alignedPath)
+if ($alignProc.ExitCode -ne 0 -or -not (Test-Path $alignedPath)) { throw 'zipalign failed' }
+$checkProc = Start-Process -FilePath $zipalign -NoNewWindow -Wait -PassThru `
+    -ArgumentList @('-c', '4', $alignedPath)
+if ($checkProc.ExitCode -ne 0) { throw 'zipalign check failed' }
+Write-Host 'alignment ok'
+
+Write-Host '[6/6] sign'
 if (-not (Test-Path $keystore)) {
     & keytool -genkeypair -v -keystore $keystore -storepass android `
         -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 `
@@ -70,10 +83,13 @@ if (-not (Test-Path $keystore)) {
     if ($LASTEXITCODE -ne 0) { throw 'keytool failed' }
 }
 $apk = Join-Path $dist 'ai-kb-agent.apk'
+Remove-Item $apk -Force -ErrorAction SilentlyContinue
 & (Join-Path $buildTools 'apksigner.bat') sign `
     --ks $keystore --ks-pass pass:android --key-pass pass:android `
-    --out $apk $baseApk
+    --min-sdk-version 21 `
+    --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true `
+    --out $apk (Join-Path $out 'base-aligned.apk')
 if ($LASTEXITCODE -ne 0) { throw 'apksigner sign failed' }
-& (Join-Path $buildTools 'apksigner.bat') verify --print-certs $apk
+& (Join-Path $buildTools 'apksigner.bat') verify -v --print-certs $apk | Select-Object -First 6 | Out-Host
 
 Write-Host "APK generated: $apk"

@@ -10,7 +10,7 @@
         android:label="Mucha"
         android:icon="@drawable/ic_launcher"
         android:usesCleartextTraffic="true"
-        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+        android:theme="@style/Theme.Mucha">
         <activity
             android:name=".MainActivity"
             android:exported="true"

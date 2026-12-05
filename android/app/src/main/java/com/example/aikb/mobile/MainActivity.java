@@ -3,8 +3,11 @@ package com.example.aikb.mobile;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
@@ -249,11 +252,15 @@ public class MainActivity extends Activity {
 
         LinearLayout navBar = row();
         navBar.setBackgroundColor(C_PANEL);
+        navBar.setElevation(dp(8));
         navBar.setPadding(0, dp(4), 0, dp(6));
         for (int i = 0; i < TAB_TITLES.length; i++) {
             final int index = i;
             TextView item = label(TAB_TITLES[i], 12, C_MUTED, false, false);
             item.setGravity(Gravity.CENTER);
+            item.setBackground(rippleDrawable(0x00000000, 0, 12, 0x14000000));
+            item.setClickable(true);
+            item.setFocusable(true);
             item.setPadding(0, dp(12), 0, dp(12));
             item.setOnClickListener(v -> switchTab(index));
             navItems[i] = item;
@@ -297,6 +304,8 @@ public class MainActivity extends Activity {
         }
         content.addView(view, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        view.setAlpha(0f);
+        view.animate().alpha(1f).setDuration(150).start();
     }
 
     /* ============================ 知识问答 ============================ */
@@ -667,7 +676,9 @@ public class MainActivity extends Activity {
 
             TextView logout = label("退出登录", 14, C_DANGER, true, false);
             logout.setGravity(Gravity.CENTER);
-            logout.setBackground(box(0x00FFFFFF, 0x33B23A2E, 14));
+            logout.setBackground(rippleDrawable(0x00FFFFFF, 0x33B23A2E, 14, 0x22B23A2E));
+            logout.setClickable(true);
+            logout.setFocusable(true);
             logout.setPadding(0, dp(14), 0, dp(14));
             LinearLayout.LayoutParams lo = match();
             lo.topMargin = dp(20);
@@ -719,7 +730,10 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView send = label("发送", 14, C_WHITE, true, false);
         send.setGravity(Gravity.CENTER);
-        send.setBackground(box(C_ACCENT, 0, 14));
+        send.setBackground(rippleDrawable(C_ACCENT, 0, 14, 0x40FFFFFF));
+        send.setElevation(dp(2));
+        send.setClickable(true);
+        send.setFocusable(true);
         send.setPadding(dp(20), dp(12), dp(20), dp(12));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -789,7 +803,10 @@ public class MainActivity extends Activity {
     private TextView primaryButton(String text) {
         TextView button = label(text, 15, C_WHITE, true, false);
         button.setGravity(Gravity.CENTER);
-        button.setBackground(box(C_ACCENT, 0, 14));
+        button.setBackground(rippleDrawable(C_ACCENT, 0, 14, 0x40FFFFFF));
+        button.setElevation(dp(2));
+        button.setClickable(true);
+        button.setFocusable(true);
         button.setPadding(0, dp(14), 0, dp(14));
         return button;
     }
@@ -797,8 +814,20 @@ public class MainActivity extends Activity {
     private LinearLayout card() {
         LinearLayout card = column();
         card.setBackground(box(C_PANEL, C_LINE, 18));
+        card.setElevation(dp(1));
         card.setPadding(dp(16), dp(16), dp(16), dp(18));
         return card;
+    }
+
+    /**
+     * 原生涟漪反馈：底色 + 圆角遮罩，按下时由系统绘制 RippleDrawable，和 Material 控件一致。
+     */
+    private Drawable rippleDrawable(int fill, int stroke, float radiusDp, int rippleColor) {
+        GradientDrawable content = box(fill, stroke, radiusDp);
+        GradientDrawable mask = new GradientDrawable();
+        mask.setColor(0xFFFFFFFF);
+        mask.setCornerRadius(dp(radiusDp));
+        return new RippleDrawable(ColorStateList.valueOf(rippleColor), content, mask);
     }
 
     private TextView label(String text, float size, int color, boolean bold, boolean serif) {
