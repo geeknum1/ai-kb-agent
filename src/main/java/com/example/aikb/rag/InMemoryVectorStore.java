@@ -83,11 +83,16 @@ public class InMemoryVectorStore implements VectorStore {
             if (item.vector() == null || item.vector().length != query.length) {
                 continue;
             }
+            double itemNorm = norm(item.vector());
+            if (itemNorm == 0) {
+                continue;
+            }
             double dot = 0;
             for (int i = 0; i < query.length; i++) {
                 dot += query[i] * item.vector()[i];
             }
-            double score = dot / queryNorm;
+            // 与 PGVector/Milvus 的 cosine 口径保持一致，避免切换向量库后 min-score 语义漂移
+            double score = dot / (queryNorm * itemNorm);
             if (score >= minScore) {
                 candidates.add(new ScoredChunk(item, score));
             }

@@ -45,6 +45,10 @@ public class RagService {
 
     /** 规范拒答话术，用于识别模型自主拒答 */
     private static final String REFUSED_MARK = "知识库中未找到相关信息";
+    /** 模型换一种说法拒答时的兜底识别，避免拒答被当成有效答案返回来源 */
+    private static final List<String> REFUSAL_HINTS = List.of(
+            "知识库中未找到", "未找到相关信息", "没有找到相关", "资料中未提及", "资料未提及",
+            "资料中没有", "文档中未提及", "知识库未收录", "无法从资料中", "资料不足以回答");
     private static final String NO_RESULT_ANSWER = "知识库中未找到相关信息。请先上传相关资料，或换一种问法再试。";
     private static final String DEGRADED_ANSWER = "服务暂时繁忙，已为您降级处理，请稍后再试。";
 
@@ -255,7 +259,7 @@ public class RagService {
             ChunkVector chunk = hit.chunk();
             sources.add(new AskResponse.SourceRef(
                     chunk.docId(), chunk.fileName(), chunk.sectionTitle(), chunk.chunkIndex(),
-                    round(hit.score()), preview(chunk.text(), 120)));
+                    round(hit.score()), preview(chunk.text(), 120), chunk.chunkId()));
         }
         return sources;
     }
@@ -299,7 +303,7 @@ public class RagService {
             ChunkVector chunk = hit.chunk();
             sources.add(new AskResponse.SourceRef(
                     chunk.docId(), chunk.fileName(), chunk.sectionTitle(), chunk.chunkIndex(),
-                    round(hit.score()), preview(chunk.text(), 120)));
+                    round(hit.score()), preview(chunk.text(), 120), chunk.chunkId()));
         }
         return new AskResponse(requestId, sessionId, DEGRADED_ANSWER, false, true, sources,
                 0, 0, System.currentTimeMillis() - start);
@@ -358,21 +362,43 @@ public class RagService {
         }
 
         float[] questionVector = embeddingClient.embed(question);
-        List<ScoredChunk> candidates = new ArrayList<>(
+        List<ScoredChunk> vectorHits = new ArrayList<>(
                 vectorStore.search(questionVector, recallCount, -1D, tenantId, docIds));
-
-        if (config.hybridEnabled()) {
-            Set<Long> seen = new HashSet<>();
-            for (ScoredChunk candidate : candidates) {
-                seen.add(candidate.chunk().chunkId());
-            }
-            for (ScoredChunk keywordHit : keywordRecallService.recall(question, recallCount, tenantId, docIds)) {
-                if (seen.add(keywordHit.chunk().chunkId())) {
-                    candidates.add(keywordHit);
-                }
-            }
-        }
+        List<ScoredChunk> keywordHits = config.hybridEnabled()
+                ? keywordRecallService.recall(question, recallCount, tenantId, docIds)
+                : List.of();
+        List<ScoredChunk> candidates = fuseByRrf(vectorHits, keywordHits, Math.max(recallCount, 40));
         return selectByRerank(question, candidates, config, requestTopK);
+    }
+
+    /**
+     * 两路召回按 RRF 融合：向量分与 BM25 分量纲不同，直接比大小会让某一路长期压制另一路。
+     * 融合只决定候选集合与进入重排的顺序，候选自身的相似度分保持原值，供重排计算语义分。
+     */
+    private List<ScoredChunk> fuseByRrf(List<ScoredChunk> vectorHits, List<ScoredChunk> keywordHits,
+                                        int limit) {
+        if (keywordHits == null || keywordHits.isEmpty()) {
+            return vectorHits.size() > limit ? new ArrayList<>(vectorHits.subList(0, limit)) : vectorHits;
+        }
+        int k = 60;
+        Map<Long, Double> fused = new LinkedHashMap<>();
+        Map<Long, ScoredChunk> byId = new LinkedHashMap<>();
+        for (int i = 0; i < vectorHits.size(); i++) {
+            ScoredChunk hit = vectorHits.get(i);
+            byId.putIfAbsent(hit.chunk().chunkId(), hit);
+            fused.merge(hit.chunk().chunkId(), 1D / (k + i + 1), Double::sum);
+        }
+        for (int i = 0; i < keywordHits.size(); i++) {
+            ScoredChunk hit = keywordHits.get(i);
+            byId.putIfAbsent(hit.chunk().chunkId(), hit);
+            fused.merge(hit.chunk().chunkId(), 1D / (k + i + 1), Double::sum);
+        }
+        List<ScoredChunk> merged = new ArrayList<>(fused.size());
+        fused.entrySet().stream()
+                .sorted(Map.Entry.<Long, Double>comparingByValue().reversed())
+                .limit(Math.max(1, limit))
+                .forEach(entry -> merged.add(byId.get(entry.getKey())));
+        return merged;
     }
 
     private List<Reranker.RankedChunk> selectByRerank(String question,
@@ -417,22 +443,26 @@ public class RagService {
         }
         int budget = Math.max(300, maxContextTokens - estimateTokens(question) - historyTokens - 250);
 
+        List<ContextBlock> blocks = mergeBlocks(hits);
         StringBuilder builder = new StringBuilder("资料：\n");
         int used = estimateTokens(builder.toString());
         int index = 1;
-        for (Reranker.RankedChunk hit : hits) {
-            ChunkVector chunk = hit.chunk();
-            String block = "[" + index + "] 来源：" + chunk.fileName()
-                    + (chunk.sectionTitle() == null || chunk.sectionTitle().isBlank()
-                    ? "" : " / " + chunk.sectionTitle())
-                    + " 第" + (chunk.chunkIndex() + 1) + "段\n"
-                    + chunk.text() + "\n\n";
-            int cost = estimateTokens(block);
-            if (index > 1 && used + cost > budget) {
+        for (ContextBlock block : blocks) {
+            String header = "[" + index + "] 来源：" + block.fileName
+                    + (block.sectionTitle == null || block.sectionTitle.isBlank()
+                    ? "" : " / " + block.sectionTitle)
+                    + " 第" + (block.firstChunkIndex + 1) + "段\n";
+            int remaining = budget - used - estimateTokens(header) - 8;
+            if (remaining < 40) {
                 break;
             }
-            builder.append(block);
-            used += cost;
+            String text = block.text;
+            if (estimateTokens(text) > remaining) {
+                // 预算不足时按句子截断，而不是整块丢弃——丢掉的可能正是高分片段
+                text = trimToTokens(text, remaining);
+            }
+            builder.append(header).append(text).append("\n\n");
+            used += estimateTokens(header) + estimateTokens(text) + 4;
             index++;
         }
         builder.append("用户问题：").append(question);
@@ -441,6 +471,65 @@ public class RagService {
                     budget, estimateTokens(builder.toString()), index - 1);
         }
         return builder.toString();
+    }
+
+    /**
+     * 相邻切片合并、同文档限额：避免同一章节的连续片段重复占用上下文预算。
+     */
+    private List<ContextBlock> mergeBlocks(List<Reranker.RankedChunk> hits) {
+        Map<Long, Integer> perDoc = new LinkedHashMap<>();
+        Map<Long, ContextBlock> lastByDoc = new LinkedHashMap<>();
+        List<ContextBlock> blocks = new ArrayList<>();
+        for (Reranker.RankedChunk hit : hits) {
+            ChunkVector chunk = hit.chunk();
+            ContextBlock last = lastByDoc.get(chunk.docId());
+            if (last != null && chunk.chunkIndex() == last.lastChunkIndex + 1 && last.segments < 2) {
+                last.text = last.text + "\n\n" + chunk.text();
+                last.lastChunkIndex = chunk.chunkIndex();
+                last.segments++;
+                continue;
+            }
+            if (perDoc.merge(chunk.docId(), 1, Integer::sum) > 2) {
+                continue;
+            }
+            ContextBlock block = new ContextBlock(chunk.docId(), chunk.fileName(),
+                    chunk.sectionTitle(), chunk.chunkIndex(), chunk.text());
+            blocks.add(block);
+            lastByDoc.put(chunk.docId(), block);
+        }
+        return blocks;
+    }
+
+    private static String trimToTokens(String text, int maxTokens) {
+        int used = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            used += (c >= 0x4E00 && c <= 0x9FFF) ? 1 : 0;
+            if (used > maxTokens) {
+                return text.substring(0, Math.max(1, i)) + "…";
+            }
+        }
+        return text;
+    }
+
+    private static final class ContextBlock {
+        private final Long docId;
+        private final String fileName;
+        private final String sectionTitle;
+        private final int firstChunkIndex;
+        private int lastChunkIndex;
+        private int segments = 1;
+        private String text;
+
+        private ContextBlock(Long docId, String fileName, String sectionTitle,
+                             int firstChunkIndex, String text) {
+            this.docId = docId;
+            this.fileName = fileName;
+            this.sectionTitle = sectionTitle;
+            this.firstChunkIndex = firstChunkIndex;
+            this.lastChunkIndex = firstChunkIndex;
+            this.text = text;
+        }
     }
 
     private static Map<String, String> promptBuiltins(String question, String appName,
@@ -462,6 +551,11 @@ public class RagService {
             return false;
         }
         String normalized = answer.replaceAll("[\\s，。！？；：,.!?;:]", "");
+        for (String hint : REFUSAL_HINTS) {
+            if (normalized.contains(hint)) {
+                return true;
+            }
+        }
         return normalized.contains(REFUSED_MARK);
     }
 

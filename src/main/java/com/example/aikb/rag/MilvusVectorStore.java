@@ -209,7 +209,7 @@ public class MilvusVectorStore implements VectorStore {
             return List.of();
         }
         String filter = combineFilters(tenantExpr, docExpr);
-        int limit = Math.max(1, Math.min(topK, 20));
+        int limit = Math.max(1, Math.min(topK, 100));
         SearchReq.SearchReqBuilder builder = SearchReq.builder()
                 .collectionName(collectionName)
                 .annsField(FIELD_VECTOR)

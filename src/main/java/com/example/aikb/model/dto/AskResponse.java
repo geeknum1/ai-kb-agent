@@ -14,6 +14,6 @@ public record AskResponse(
         long elapsedMs) {
 
     public record SourceRef(Long docId, String fileName, String sectionTitle, int chunkIndex,
-                            double score, String snippet) {
+                            double score, String snippet, Long chunkId) {
     }
 }

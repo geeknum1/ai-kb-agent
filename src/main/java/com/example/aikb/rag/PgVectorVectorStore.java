@@ -28,7 +28,7 @@ import java.util.List;
 public class PgVectorVectorStore implements VectorStore {
 
     private static final int BATCH_SIZE = 200;
-    private static final int MAX_TOP_K = 20;
+    private static final int MAX_TOP_K = 100;
 
     private final HikariDataSource dataSource;
     private final String table;

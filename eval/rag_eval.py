@@ -13,6 +13,7 @@
 
 import argparse
 import json
+import math
 import os
 import random
 import re
@@ -458,11 +459,27 @@ def command_run(args):
             errors += 1
 
         doc_ids = [source.get("docId") for source in sources]
+        chunk_ids = [source.get("chunkId") for source in sources if source.get("chunkId")]
+        gold_chunks = set(item.get("chunk_ids") or [])
         if item["type"] == "answerable":
-            hit_rank = next((pos + 1 for pos, doc_id in enumerate(doc_ids)
+            # 优先按金标切片判定；只有数据集中没有切片标注时才退化为文档级
+            chunk_rank = next((pos + 1 for pos, chunk_id in enumerate(chunk_ids)
+                               if chunk_id in gold_chunks), 0)
+            doc_rank = next((pos + 1 for pos, doc_id in enumerate(doc_ids)
                              if doc_id in item["expected_doc_ids"]), 0)
+            if gold_chunks:
+                hit_rank = chunk_rank
+                chunk_recall = chunk_rank > 0
+            else:
+                hit_rank = doc_rank
+                chunk_recall = None
+            doc_recall = doc_rank > 0
             retrieval_hit = hit_rank > 0
             keywords = item.get("keywords") or []
+            context_precision = (
+                sum(1 for doc_id in doc_ids if doc_id in item["expected_doc_ids"]) / len(doc_ids)
+                if doc_ids else 0.0)
+            ndcg = (1.0 / math.log2(hit_rank + 1)) if hit_rank > 0 else 0.0
             if mode == "retrieval":
                 coverage = None
                 false_refusal = None
@@ -475,6 +492,10 @@ def command_run(args):
         else:
             hit_rank = 0
             retrieval_hit = None
+            chunk_recall = None
+            doc_recall = None
+            context_precision = None
+            ndcg = None
             coverage = None
             false_refusal = None
             correct = refused
@@ -486,11 +507,17 @@ def command_run(args):
             "answer": answer,
             "refused": refused,
             "sources": doc_ids,
+            "source_chunks": chunk_ids,
             "expected_doc_ids": item["expected_doc_ids"],
+            "expected_chunk_ids": item.get("chunk_ids") or [],
             "expected_answer": item.get("expected_answer", ""),
             "keywords": item.get("keywords", []),
             "retrieval_hit": retrieval_hit,
+            "chunk_recall": chunk_recall,
+            "doc_recall": doc_recall,
             "hit_rank": hit_rank,
+            "ndcg": ndcg,
+            "context_precision": context_precision,
             "keyword_coverage": coverage,
             "correct": correct,
             "elapsed_ms": elapsed,
@@ -508,13 +535,26 @@ def command_run(args):
 
     metrics = {
         "retrieval_hit_rate": ratio(answerable, lambda item: item["retrieval_hit"]),
+        "chunk_recall_at_k": ratio(
+            [item for item in answerable if item["chunk_recall"] is not None],
+            lambda item: item["chunk_recall"]),
+        "doc_recall_at_k": ratio(
+            [item for item in answerable if item["doc_recall"] is not None],
+            lambda item: item["doc_recall"]),
+        "mrr": round(
+            sum(1.0 / item["hit_rank"] for item in answerable if (item["hit_rank"] or 0) > 0)
+            / len(answerable), 4
+        ) if answerable else 0.0,
+        "ndcg_at_k": round(
+            sum(item["ndcg"] or 0 for item in answerable) / len(answerable), 4
+        ) if answerable else 0.0,
+        "context_precision": round(
+            sum(item["context_precision"] or 0 for item in answerable) / len(answerable), 4
+        ) if answerable else 0.0,
         "avg_latency_ms": int(sum(item["elapsed_ms"] for item in details) / len(details)) if details else 0,
     }
     if mode == "retrieval":
         metrics["recall_at_k"] = metrics["retrieval_hit_rate"]
-        metrics["mrr"] = round(
-            sum(1.0 / item["hit_rank"] for item in answerable if item["hit_rank"] > 0) / len(answerable), 4
-        ) if answerable else 0.0
     else:
         metrics.update({
             "keyword_coverage_avg": round(

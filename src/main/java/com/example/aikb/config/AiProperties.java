@@ -100,7 +100,7 @@ public class AiProperties {
         /** 远程重排地址，POST {query, documents:[...]}，返回 {results:[{index, score}]} */
         private String endpoint;
         private int timeoutSeconds = 5;
-        private int maxDocuments = 20;
+        private int maxDocuments = 50;
     }
 
     @Data
@@ -121,7 +121,7 @@ public class AiProperties {
         private int chunkOverlap = 80;
         private int minChunkLength = 20;
         /** 粗召回条数 */
-        private int recallTopN = 20;
+        private int recallTopN = 50;
         /** 混合检索：向量召回 + BM25 关键词召回 */
         private boolean hybridEnabled = true;
         /** 融合权重：语义分 */

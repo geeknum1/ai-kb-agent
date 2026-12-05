@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS kb_app (
     version INT NOT NULL DEFAULT 1,
     top_k INT NOT NULL DEFAULT 5,
     min_score DOUBLE NOT NULL DEFAULT 0.2,
-    recall_top_n INT NOT NULL DEFAULT 20,
+    recall_top_n INT NOT NULL DEFAULT 50,
     hybrid_enabled TINYINT NOT NULL DEFAULT 1,
     semantic_weight DOUBLE NOT NULL DEFAULT 0.45,
     lexical_weight DOUBLE NOT NULL DEFAULT 0.55,

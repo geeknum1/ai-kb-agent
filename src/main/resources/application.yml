@@ -96,8 +96,8 @@ ai:
     chunk-size: 400
     chunk-overlap: 80
     min-chunk-length: 20
-    # 粗召回 TopN -> 重排 -> 阈值过滤 -> 取 TopK 进 Prompt
-    recall-top-n: 20
+    # 粗召回 TopN -> RRF 融合 -> 重排 -> 阈值过滤 -> 取 TopK 进 Prompt
+    recall-top-n: 50
     # 混合检索：向量召回 + BM25 关键词召回，按权重融合
     hybrid-enabled: true
     semantic-weight: 0.45
@@ -107,7 +107,7 @@ ai:
       provider: ${RERANK_PROVIDER:local}
       endpoint: ${RERANK_ENDPOINT:}
       timeout-seconds: 5
-      max-documents: 20
+      max-documents: 50
     # 切片总数不超过该值时全量重排，超过后退化为粗召回
     rerank-full-scan-threshold: 1000
     top-k: 5

@@ -11,6 +11,7 @@ import com.example.aikb.rag.ChunkPiece;
 import com.example.aikb.rag.ChunkVector;
 import com.example.aikb.rag.Chunker;
 import com.example.aikb.rag.EmbeddingClient;
+import com.example.aikb.rag.EmbeddingText;
 import com.example.aikb.rag.HashUtil;
 import com.example.aikb.rag.TextCleaner;
 import com.example.aikb.rag.TextExtractor;
@@ -112,7 +113,8 @@ public class DocumentParseService {
 
             List<ChunkVector> vectors = new ArrayList<>(rows.size());
             for (DocChunk row : rows) {
-                float[] vector = embeddingClient.embed(row.getContent());
+                float[] vector = embeddingClient.embed(
+                        EmbeddingText.of(document.getFileName(), row.getSectionTitle(), row.getContent()));
                 vectors.add(new ChunkVector(row.getId(), document.getId(), row.getChunkIndex(),
                         document.getFileName(), row.getSectionTitle(), row.getContent(),
                         document.getTenantId(), vector));

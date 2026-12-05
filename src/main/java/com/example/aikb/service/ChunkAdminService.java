@@ -11,6 +11,7 @@ import com.example.aikb.model.entity.DocChunk;
 import com.example.aikb.model.entity.DocumentDoc;
 import com.example.aikb.rag.ChunkVector;
 import com.example.aikb.rag.EmbeddingClient;
+import com.example.aikb.rag.EmbeddingText;
 import com.example.aikb.rag.HashUtil;
 import com.example.aikb.rag.TextCleaner;
 import com.example.aikb.rag.VectorStore;
@@ -78,7 +79,8 @@ public class ChunkAdminService {
     }
 
     private void refreshVector(DocChunk chunk, DocumentDoc document) {
-        float[] vector = embeddingClient.embed(chunk.getContent());
+        float[] vector = embeddingClient.embed(
+                EmbeddingText.of(document.getFileName(), chunk.getSectionTitle(), chunk.getContent()));
         vectorStore.removeByChunkIds(List.of(chunk.getId()));
         vectorStore.addAll(List.of(new ChunkVector(chunk.getId(), chunk.getDocId(), chunk.getChunkIndex(),
                 document.getFileName(), chunk.getSectionTitle(), chunk.getContent(),
