@@ -12,6 +12,7 @@ import com.example.aikb.service.AppConfigService;
 import com.example.aikb.service.LlmUsageService;
 import dev.langchain4j.model.output.TokenUsage;
 import dev.langchain4j.service.Result;
+import dev.langchain4j.service.TokenStream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Slf4j
 @Service
@@ -57,14 +62,13 @@ public class AgentService {
 
         AgentContext context = new AgentContext(requestId, sessionId, userId, tenantId,
                 request.appId(), config);
+        String memoryId = context.memoryKey();
         AgentContextHolder.set(context);
-        ToolInvocationGuard.reset();
-        toolCallRecorder.clear();
+        ToolInvocationGuard.reset(memoryId);
+        toolCallRecorder.open(memoryId);
 
         long start = System.currentTimeMillis();
         try {
-            // 会话记忆按租户 + 用户 + 会话隔离，避免不同用户历史串扰
-            String memoryId = tenantId + ":" + userId + ":" + sessionId;
             Result<String> result = kbAgent.chat(memoryId, request.message().trim());
             circuitBreaker.onSuccess();
 
@@ -75,7 +79,7 @@ public class AgentService {
             llmUsageService.record(requestId, sessionId, userId, tenantId, "agent",
                     promptTokens, completionTokens, true, elapsed);
             return new AgentChatResponse(requestId, sessionId, result.content(), false,
-                    toolCallRecorder.drain(), elapsed);
+                    toolCallRecorder.drain(memoryId), elapsed);
         } catch (BizException e) {
             throw e;
         } catch (Exception e) {
@@ -87,14 +91,16 @@ public class AgentService {
                     System.currentTimeMillis() - start);
         } finally {
             AgentContextHolder.clear();
-            ToolInvocationGuard.reset();
-            toolCallRecorder.clear();
+            ToolInvocationGuard.reset(memoryId);
+            toolCallRecorder.clear(memoryId);
         }
     }
 
     /**
-     * SSE 流式 Agent 对话。
-     * 工具调用阶段需要完整结果，因此先完成编排，再把最终回答分段推送，前端获得打字机效果。
+     * SSE 流式 Agent 对话：真流式。
+     * <p>
+     * 先下发 meta（前端据此建消息壳），工具调用阶段静默执行，最终回答由模型按 token 回调，
+     * 拿到 token 立即写回 SSE；工具调用明细在 done 事件里一并返回，避免为了展示工具而等整段回答生成完。
      */
     public void streamChat(AgentChatRequest request, SseEmitter emitter) {
         String requestId = RequestId.current();
@@ -132,81 +138,104 @@ public class AgentService {
             meta.put("toolCalls", List.of());
             SseSender.send(emitter, "meta", meta);
             SseSender.send(emitter, "delta", Map.of("text", DEGRADED_ANSWER));
-            SseSender.send(emitter, "done", donePayload(requestId, 0, 0, 0, true));
+            SseSender.send(emitter, "done", donePayload(requestId, 0, 0, 0, true, List.of()));
             SseSender.complete(emitter);
             return;
         }
 
         AgentContext context = new AgentContext(requestId, sessionId, userId, tenantId,
                 request.appId(), config);
+        String memoryId = context.memoryKey();
         AgentContextHolder.set(context);
-        ToolInvocationGuard.reset();
-        toolCallRecorder.clear();
+        ToolInvocationGuard.reset(memoryId);
+        toolCallRecorder.open(memoryId);
+
+        Map<String, Object> meta = new LinkedHashMap<>();
+        meta.put("requestId", requestId);
+        meta.put("sessionId", sessionId);
+        meta.put("toolCalls", List.of());
+        SseSender.send(emitter, "meta", meta);
 
         long start = System.currentTimeMillis();
+        CountDownLatch finished = new CountDownLatch(1);
+        AtomicBoolean failed = new AtomicBoolean(false);
+        AtomicReference<String> failure = new AtomicReference<>("");
+        AtomicReference<TokenUsage> usageRef = new AtomicReference<>();
+        StringBuilder answer = new StringBuilder();
+
         try {
-            String memoryId = tenantId + ":" + userId + ":" + sessionId;
-            Result<String> result = kbAgent.chat(memoryId, request.message().trim());
-            circuitBreaker.onSuccess();
+            TokenStream stream = kbAgent.chatStream(memoryId, request.message().trim());
+            stream.onPartialResponse(token -> {
+                        answer.append(token);
+                        SseSender.send(emitter, "delta", Map.of("text", token));
+                    })
+                    .onCompleteResponse(response -> {
+                        usageRef.set(response.tokenUsage());
+                        finished.countDown();
+                    })
+                    .onError(error -> {
+                        failure.set(error == null ? "unknown" : String.valueOf(error.getMessage()));
+                        failed.set(true);
+                        finished.countDown();
+                    })
+                    .start();
 
-            TokenUsage usage = result.tokenUsage();
-            int promptTokens = usage == null || usage.inputTokenCount() == null ? 0 : usage.inputTokenCount();
-            int completionTokens = usage == null || usage.outputTokenCount() == null ? 0 : usage.outputTokenCount();
-            List<AgentChatResponse.ToolCallView> calls = toolCallRecorder.drain();
-
-            Map<String, Object> meta = new LinkedHashMap<>();
-            meta.put("requestId", requestId);
-            meta.put("sessionId", sessionId);
-            meta.put("toolCalls", calls);
-            SseSender.send(emitter, "meta", meta);
-
-            pushText(emitter, result.content());
-            long elapsed = System.currentTimeMillis() - start;
-            llmUsageService.record(requestId, sessionId, userId, tenantId, "agent",
-                    promptTokens, completionTokens, true, elapsed);
-            SseSender.send(emitter, "done",
-                    donePayload(requestId, promptTokens, completionTokens, elapsed, false));
+            long waitSeconds = Math.max(60L, Math.min(300L, aiProperties.getTimeoutSeconds() * 4L));
+            if (!finished.await(waitSeconds, TimeUnit.SECONDS)) {
+                failed.set(true);
+                failure.set("响应超时，请稍后重试");
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            failed.set(true);
+            failure.set("请求被中断");
         } catch (Exception e) {
-            circuitBreaker.onFailure();
-            log.error("Agent 流式调用失败。requestId={}，session={}", requestId, sessionId, e);
-            llmUsageService.record(requestId, sessionId, userId, tenantId, "agent", 0, 0, false,
-                    System.currentTimeMillis() - start);
-            SseSender.send(emitter, "error", Map.of("message", "Agent 调用失败，请稍后重试"));
+            failed.set(true);
+            failure.set(e.getMessage());
+        }
+
+        long elapsed = System.currentTimeMillis() - start;
+        try {
+            if (failed.get()) {
+                circuitBreaker.onFailure();
+                log.error("Agent 流式调用失败。requestId={}，session={}，原因：{}",
+                        requestId, sessionId, failure.get());
+                llmUsageService.record(requestId, sessionId, userId, tenantId, "agent", 0, 0, false, elapsed);
+                if (answer.length() == 0) {
+                    SseSender.send(emitter, "error", Map.of("message",
+                            failure.get() == null || failure.get().isBlank()
+                                    ? "Agent 调用失败，请稍后重试" : failure.get()));
+                }
+                SseSender.send(emitter, "done", donePayload(requestId, 0, 0, elapsed, true,
+                        toolCallRecorder.drain(memoryId)));
+            } else {
+                circuitBreaker.onSuccess();
+                TokenUsage usage = usageRef.get();
+                int promptTokens = usage == null || usage.inputTokenCount() == null ? 0 : usage.inputTokenCount();
+                int completionTokens = usage == null || usage.outputTokenCount() == null ? 0 : usage.outputTokenCount();
+                llmUsageService.record(requestId, sessionId, userId, tenantId, "agent",
+                        promptTokens, completionTokens, true, elapsed);
+                SseSender.send(emitter, "done", donePayload(requestId, promptTokens, completionTokens,
+                        elapsed, false, toolCallRecorder.drain(memoryId)));
+            }
         } finally {
             AgentContextHolder.clear();
-            ToolInvocationGuard.reset();
-            toolCallRecorder.clear();
+            ToolInvocationGuard.reset(memoryId);
+            toolCallRecorder.clear(memoryId);
             SseSender.complete(emitter);
         }
     }
 
-    private void pushText(SseEmitter emitter, String text) {
-        if (text == null || text.isEmpty()) {
-            return;
-        }
-        int pieceSize = 12;
-        for (int index = 0; index < text.length(); index += pieceSize) {
-            String piece = text.substring(index, Math.min(index + pieceSize, text.length()));
-            if (!SseSender.send(emitter, "delta", Map.of("text", piece))) {
-                return;
-            }
-            try {
-                Thread.sleep(25L);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return;
-            }
-        }
-    }
-
     private Map<String, Object> donePayload(String requestId, int promptTokens, int completionTokens,
-                                            long elapsedMs, boolean degraded) {
+                                            long elapsedMs, boolean degraded,
+                                            List<AgentChatResponse.ToolCallView> toolCalls) {
         Map<String, Object> done = new LinkedHashMap<>();
         done.put("requestId", requestId);
         done.put("promptTokens", promptTokens);
         done.put("completionTokens", completionTokens);
         done.put("elapsedMs", elapsedMs);
         done.put("degraded", degraded);
+        done.put("toolCalls", toolCalls);
         return done;
     }
 }

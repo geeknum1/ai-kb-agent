@@ -7,6 +7,7 @@ import com.example.aikb.agent.ToolSupport;
 import com.example.aikb.common.BizException;
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
+import dev.langchain4j.agent.tool.ToolMemoryId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -18,9 +19,10 @@ public class OrderTools {
     private final ToolSupport toolSupport;
 
     @Tool("根据单据编号查询单据详情：状态、金额、客户、联系电话、负责部门。orderNo 为单据编号，例如 SO20240101001")
-    public String queryOrderStatus(@P("单据编号，例如 SO20240101001") String orderNo) {
-        return toolSupport.run("queryOrderStatus", orderNo, () -> {
-            AgentContext context = AgentContextHolder.get();
+    public String queryOrderStatus(@ToolMemoryId String memoryId,
+                                   @P("单据编号，例如 SO20240101001") String orderNo) {
+        return toolSupport.run("queryOrderStatus", orderNo, memoryId, () -> {
+            AgentContext context = AgentContextHolder.get(memoryId);
             BusinessDataService.OrderInfo order = businessDataService.findOrder(orderNo)
                     .orElseThrow(() -> new IllegalArgumentException("未找到单据 " + orderNo));
             if (context != null && !order.tenantId().equalsIgnoreCase(context.tenantId())) {

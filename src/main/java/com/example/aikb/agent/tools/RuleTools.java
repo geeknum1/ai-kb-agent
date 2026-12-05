@@ -4,6 +4,7 @@ import com.example.aikb.agent.BusinessDataService;
 import com.example.aikb.agent.ToolSupport;
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
+import dev.langchain4j.agent.tool.ToolMemoryId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -18,8 +19,9 @@ public class RuleTools {
 
     @Tool("查询企业制度或业务规则。ruleCode 可以是规则编码 REFUND_7D、CREDIT_LIMIT、INVOICE_RULE，"
             + "也可以是关键词，例如 退货、授信、发票、开票")
-    public String queryRule(@P("规则编码或关键词") String ruleCode) {
-        return toolSupport.run("queryRule", ruleCode, () -> {
+    public String queryRule(@ToolMemoryId String memoryId,
+                            @P("规则编码或关键词") String ruleCode) {
+        return toolSupport.run("queryRule", ruleCode, memoryId, () -> {
             List<BusinessDataService.RuleInfo> matched = businessDataService.searchRules(ruleCode);
             if (matched.isEmpty()) {
                 return "未找到匹配的规则：" + ruleCode

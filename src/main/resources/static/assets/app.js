@@ -1249,6 +1249,11 @@
                         typing.remove();
                         shell = createAssistantShell(host, {}, kind);
                     }
+                    if (kind === 'agent' && Array.isArray(data.toolCalls)
+                        && data.toolCalls.length && !shell.toolsRendered) {
+                        shell.body.insertBefore(renderToolStrip(data.toolCalls), shell.bubble);
+                        shell.toolsRendered = true;
+                    }
                     updateAssistantMeta(shell, data);
                 } else if (event === 'error') {
                     serverError = data.message || '请求失败';
@@ -1372,7 +1377,7 @@
         wrapper.append(body);
         host.append(wrapper);
         host.scrollTop = host.scrollHeight;
-        return { wrapper, bubble, meta };
+        return { wrapper, bubble, meta, body };
     }
 
     function renderToolStrip(calls) {

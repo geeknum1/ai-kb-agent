@@ -258,3 +258,28 @@ curl -X POST http://127.0.0.1:8080/api/agent/chat \
 - 图片与扫描 PDF 依赖本地 OCR 服务（RapidOCR），服务未启动时这两类文件无法入库，其他格式不受影响。
 - 切换 Embedding 模型或维度后，pgvector 表 / Milvus 集合需删除重建；内存模式会自动重建。
 - 当前未实现令牌主动吊销（登出仅清除客户端令牌）；如需强制下线，可在 Redis 维护黑名单。
+
+## 检索与编排优化记录（2026-12）
+
+命中链路的改动，按「先修口径、再改结构」的顺序落地：
+
+- **打分口径统一**：进程内向量库改为真余弦（`dot/(|q|·|d|)`），与 pgvector、Milvus 的 cosine 口径一致，切换存储后 `min-score` 含义不再漂移。
+- **词面分可迁移**：BM25 不再除以「本批最大值」，改为除以查询理论上界（tf 趋于无穷的得分之和），并且只统计候选集中出现过的词，避免自然语言问句里的碎片词稀释得分。
+- **双路召回 RRF 融合**：向量与关键词两路结果按 `1/(60+rank)` 融合后取候选，候选池默认 50，解决两路分数量纲不同、互相压制的问题。
+- **切分带上下文**：语义切分补段落级 overlap（从句子边界开始），标题按 `一级 > 二级` 拼成路径；向量化文本前置文件名与章节路径（仅影响 embedding，入库仍是原文）。
+- **上下文组装**：相邻切片合并、同文档最多 2 块、超预算按句截断而不是整块丢弃。
+- **评测口径**：`eval/rag_eval.py` 改为 chunk 级金标判定，新增 `chunk_recall_at_k`、`mrr`、`ndcg_at_k`、`context_precision`，避免「同文档任意切片都算命中」造成的虚高。
+
+Agent 编排：
+
+- **真流式**：`KbAgent.chatStream` 走 `OpenAiStreamingChatModel`，token 直接透传 SSE，不再整段生成完再按 12 字/25ms 假打字；工具调用明细在 `done` 事件返回。
+- **上下文不再依赖 ThreadLocal**：`AgentContextHolder` / `ToolInvocationGuard` / `ToolCallRecorder` 全部按 memoryId 注册，工具通过 `@ToolMemoryId` 注入，流式与并行工具调用不会丢上下文。
+- **提示词分层**：应用自定义 `systemPrompt` 只替换业务人设，平台级工具契约（轮次上限、写操作两阶段确认）始终追加，避免自定义提示词把安全约束整段冲掉。
+- **写操作代码级授权**：`confirm=false` 预览签发 `previewToken`（含参数指纹、10 分钟 TTL、一次性消费），`confirm=true` 必须携带且参数一致才落库，模型无法靠「理解提示词」越权或重复建单。
+
+回归方式：
+
+```bash
+mvn test -Dtest=ChunkerTest,LocalRerankerTest,PreviewTokenServiceTest
+python eval/rag_eval.py run --mode retrieval --limit 30   # 先拿 recall@5 / MRR 基线
+```

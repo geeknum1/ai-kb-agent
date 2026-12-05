@@ -15,7 +15,8 @@ import java.util.Set;
  * <p>
  * 词面分不再按「本批最大值」归一化，而是除以此查询的理论上界
  * （每个 query 词 tf 趋于无穷时的 BM25 得分之和），因此同一阈值在不同查询、
- * 不同候选集下含义稳定，min-score 才具备可调性。
+ * 不同候选集下含义稳定，min-score 才具备可调性。idf 仍按候选集统计，
+ * 跨批次存在小幅波动（候选数越多波动越小）。
  * <p>
  * 章节标题以固定 tf 增益参与打分，但不计入文档长度，避免标题把 BM25 的长度归一化带偏。
  */
@@ -89,9 +90,14 @@ public class LocalReranker implements Reranker {
             }
         }
         double averageLength = total == 0 ? 1D : Math.max(1D, (double) totalLength / total);
-        // 查询的理论上界：每个词都取 tf → ∞ 时的增益，保证词面分落在 [0,1] 且与批次无关
+        // 查询的理论上界：每个词都取 tf → ∞ 时的增益，保证词面分落在 [0,1] 且与批次无关。
+        // 只统计在候选集中出现过的词：自然语言问句里的停用词碎片（"的时""什么"）永远匹配不上，
+        // 计入分母只会把真正命中词的得分稀释掉。
         double lexicalUpperBound = 0D;
         for (String token : queryTokens) {
+            if (documentFrequency.getOrDefault(token, 0) <= 0) {
+                continue;
+            }
             lexicalUpperBound += idf(token, total, documentFrequency) * (BM25_K1 + 1D);
         }
 
