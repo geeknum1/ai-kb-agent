@@ -3,6 +3,8 @@ package com.example.aikb.service.commerce;
 import com.example.aikb.common.BizException;
 import com.example.aikb.config.AiServiceProperties;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.support.DefaultListableBeanFactory;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -13,7 +15,9 @@ class PreviewTokenServiceTest {
     private PreviewTokenService service() {
         AiServiceProperties props = new AiServiceProperties();
         props.setToken("test-token");
-        return new PreviewTokenService(props);
+        // 单测不连 Redis：给一个空 BeanFactory，服务会自动退回进程内令牌缓存
+        return new PreviewTokenService(props,
+                new DefaultListableBeanFactory().getBeanProvider(StringRedisTemplate.class));
     }
 
     @Test

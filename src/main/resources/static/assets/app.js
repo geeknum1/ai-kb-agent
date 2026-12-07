@@ -1466,10 +1466,31 @@
         await renderChatHistoryList('');
     }
 
+    /* 命中片段高亮：先整体转义，再把关键词包成 <mark>，避免片段里的标签被执行 */
+    function highlightSnippet(text, keyword) {
+        const safe = escapeHtml(text || '');
+        const key = (keyword || '').trim();
+        if (!key) { return safe; }
+        const pattern = escapeHtml(key).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        try {
+            return safe.replace(new RegExp(pattern, 'gi'), match => `<mark>${match}</mark>`);
+        } catch (error) {
+            return safe;
+        }
+    }
+
     async function renderChatHistoryList(keyword) {
         let sessions = [];
+        let hits = [];
+        const query = (keyword || '').trim();
         try {
-            sessions = await api('/api/chat/sessions' + (keyword ? '?keyword=' + encodeURIComponent(keyword) : '')) || [];
+            const requests = [api('/api/chat/sessions' + (query ? '?keyword=' + encodeURIComponent(query) : ''))];
+            if (query) {
+                requests.push(api('/api/chat/search?q=' + encodeURIComponent(query) + '&limit=30'));
+            }
+            const results = await Promise.all(requests);
+            sessions = results[0] || [];
+            hits = query ? (results[1] || []) : [];
         } catch (error) {
             $('#modalBody').innerHTML = `<div class="empty-hint">${escapeHtml(error.message)}</div>`;
             return;
@@ -1487,13 +1508,30 @@
                     <button class="mini-btn" data-action="rename" data-session="${escapeHtml(item.sessionId)}" data-title="${escapeHtml(item.title || '')}">重命名</button>
                     <button class="mini-btn danger" data-action="delete" data-session="${escapeHtml(item.sessionId)}">删除</button>
                 </div>
-            </div>`).join('') : '<div class="empty-hint">还没有会话记录，先在问答里问一句。</div>';
+            </div>`).join('') : `<div class="empty-hint">${query ? '没有标题匹配的会话，可看下方消息命中。' : '还没有会话记录，先在问答里问一句。'}</div>`;
+        const hitRows = hits.length ? hits.map(item => `
+            <div class="history-row hit">
+                <div class="history-main">
+                    <b>${escapeHtml(item.sessionTitle || '未命名会话')}<span class="history-tag">${item.role === 'user' ? '我' : 'AI'}</span></b>
+                    <small>${formatTime(item.createTime)}${item.intent ? ' · ' + escapeHtml(item.intent) : ''}</small>
+                    <p>${highlightSnippet(item.snippet, query)}</p>
+                </div>
+                <div class="history-actions">
+                    <button class="mini-btn" data-action="open" data-session="${escapeHtml(item.sessionId)}">打开</button>
+                </div>
+            </div>`).join('') : '<div class="empty-hint">没有匹配的消息内容。</div>';
         $('#modalBody').innerHTML = `
+            <div class="history-toolbar">
+                <span class="history-count">${formatNumber(sessions.length)} 个会话${query ? ` · ${formatNumber(hits.length)} 条消息命中` : ''}</span>
+                <button class="mini-btn danger" data-action="clear-all">清空全部</button>
+            </div>
             <form class="history-search" id="historySearch">
-                <input id="historyKeyword" placeholder="搜索标题或内容…" value="${escapeHtml(keyword || '')}">
+                <input id="historyKeyword" placeholder="搜索标题或消息内容…" value="${escapeHtml(query)}">
                 <button class="btn ghost small" type="submit">搜索</button>
             </form>
-            <div class="history-list">${rows}</div>`;
+            <div class="history-list">${rows}</div>
+            ${query ? `<div class="history-section-title">消息命中</div>
+                <div class="history-list history-hits">${hitRows}</div>` : ''}`;
         $('#historySearch').addEventListener('submit', event => {
             event.preventDefault();
             renderChatHistoryList($('#historyKeyword').value.trim());
@@ -1503,6 +1541,20 @@
                 const action = button.dataset.action;
                 const sessionId = button.dataset.session;
                 if (action === 'open') { openChatSession(sessionId); return; }
+                if (action === 'clear-all') {
+                    const confirmed = await confirmDialog('清空全部会话',
+                        '将删除你的全部会话记录与消息，删除后无法恢复，确定继续？');
+                    if (!confirmed) { return; }
+                    try {
+                        const result = await api('/api/chat/sessions', { method: 'DELETE' });
+                        resetChat();
+                        toast(`已清空 ${formatNumber((result && result.sessions) || 0)} 个会话`, 'ok');
+                        renderChatHistoryList('');
+                    } catch (error) {
+                        toast(error.message, 'error');
+                    }
+                    return;
+                }
                 if (action === 'rename') {
                     const title = window.prompt('会话标题', button.dataset.title || '');
                     if (!title || !title.trim()) { return; }

@@ -5,6 +5,7 @@ import com.example.aikb.mapper.ChatMessageMapper;
 import com.example.aikb.mapper.ChatSessionMapper;
 import com.example.aikb.model.entity.ChatMessage;
 import com.example.aikb.model.entity.ChatSession;
+import com.example.aikb.model.dto.ChatSearchHitVO;
 import com.example.aikb.model.dto.ChatSessionVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +15,9 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 会话历史：Redis 存「模型短期记忆」，MySQL 存「可回看的历史」。
@@ -133,6 +137,71 @@ public class ChatHistoryService {
                 .eq(ChatSession::getTenantId, tenantId)
                 .eq(ChatSession::getUserId, userId)
                 .eq(ChatSession::getSessionId, sessionId));
+    }
+
+    /** 消息级全文检索：只搜本人本租户，按消息新旧倒序，返回片段与所属会话。 */
+    public List<ChatSearchHitVO> search(String tenantId, String userId, String keyword, int limit) {
+        if (!StringUtils.hasText(keyword)) {
+            return List.of();
+        }
+        String key = keyword.trim();
+        int size = limit <= 0 ? 30 : Math.min(limit, 100);
+        List<ChatMessage> rows = messageMapper.selectList(new LambdaQueryWrapper<ChatMessage>()
+                .eq(ChatMessage::getTenantId, tenantId)
+                .eq(ChatMessage::getUserId, userId)
+                .like(ChatMessage::getContent, key)
+                .orderByDesc(ChatMessage::getId)
+                .last("limit " + size));
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        Set<String> sessionIds = rows.stream().map(ChatMessage::getSessionId).collect(Collectors.toSet());
+        Map<String, ChatSession> sessionMap = sessionMapper.selectList(new LambdaQueryWrapper<ChatSession>()
+                        .eq(ChatSession::getTenantId, tenantId)
+                        .eq(ChatSession::getUserId, userId)
+                        .in(ChatSession::getSessionId, sessionIds))
+                .stream().collect(Collectors.toMap(ChatSession::getSessionId, s -> s, (a, b) -> a));
+        return rows.stream().map(row -> ChatSearchHitVO.of(row, sessionMap.get(row.getSessionId()), key)).toList();
+    }
+
+    /**
+     * 清空本人全部会话（含消息），返回被清掉的 sessionId。
+     *
+     * <p>只做库内删除，AI 侧短期记忆由调用方在事务提交后另行回收，避免把远程调用关进事务。</p>
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public List<String> clearAll(String tenantId, String userId) {
+        List<String> ids = sessionMapper.selectList(new LambdaQueryWrapper<ChatSession>()
+                        .select(ChatSession::getSessionId)
+                        .eq(ChatSession::getTenantId, tenantId)
+                        .eq(ChatSession::getUserId, userId)
+                        .orderByDesc(ChatSession::getUpdateTime)
+                        .last("limit 500"))
+                .stream().map(ChatSession::getSessionId).toList();
+        messageMapper.delete(new LambdaQueryWrapper<ChatMessage>()
+                .eq(ChatMessage::getTenantId, tenantId)
+                .eq(ChatMessage::getUserId, userId));
+        sessionMapper.delete(new LambdaQueryWrapper<ChatSession>()
+                .eq(ChatSession::getTenantId, tenantId)
+                .eq(ChatSession::getUserId, userId));
+        return ids;
+    }
+
+    /** 回收 AI 侧短期记忆：失败只记日志，库里的历史已经删掉，不影响主流程。 */
+    public int purgeMemories(List<String> sessionIds) {
+        if (sessionIds == null || sessionIds.isEmpty()) {
+            return 0;
+        }
+        int done = 0;
+        for (String id : sessionIds.subList(0, Math.min(sessionIds.size(), 30))) {
+            try {
+                aiClient.resetMemory(id);
+                done++;
+            } catch (RuntimeException e) {
+                log.warn("会话记忆清理失败 session={}：{}", id, e.getMessage());
+            }
+        }
+        return done;
     }
 
     private void append(String tenantId, String userId, String sessionId, String role,

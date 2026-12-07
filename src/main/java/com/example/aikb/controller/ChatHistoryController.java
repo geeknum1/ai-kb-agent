@@ -2,6 +2,7 @@ package com.example.aikb.controller;
 
 import com.example.aikb.auth.AuthContext;
 import com.example.aikb.common.Result;
+import com.example.aikb.model.dto.ChatSearchHitVO;
 import com.example.aikb.model.dto.ChatSessionVO;
 import com.example.aikb.model.entity.ChatMessage;
 import com.example.aikb.service.ChatHistoryService;
@@ -37,8 +38,25 @@ public class ChatHistoryController {
                 limit == null ? 50 : limit));
     }
 
-    @GetMapping("/sessions/{sessionId}/messages")
-    public Result<List<ChatMessage>> messages(@PathVariable("sessionId") String sessionId,
+    /** 消息级全文检索：跨全部会话搜正文，返回命中片段与所属会话。 */
+    @GetMapping("/search")
+    public Result<List<ChatSearchHitVO>> search(@RequestParam(value = "q", required = false) String q,
+                                                @RequestParam(value = "limit", required = false) Integer limit) {
+        var user = AuthContext.require();
+        return Result.ok(chatHistoryService.search(user.tenantId(), user.username(), q,
+                limit == null ? 30 : limit));
+    }
+
+    /** 清空本人全部会话历史，并回收 AI 侧短期记忆（记忆清理失败不影响删除结果）。 */
+    @DeleteMapping("/sessions")
+    public Result<Map<String, Object>> clearAll() {
+        var user = AuthContext.require();
+        List<String> sessionIds = chatHistoryService.clearAll(user.tenantId(), user.username());
+        int cleared = chatHistoryService.purgeMemories(sessionIds);
+        return Result.ok(Map.of("sessions", sessionIds.size(), "memoryCleared", cleared));
+    }
+
+    @GetMapping("/sessions/{sessionId}/messages")    public Result<List<ChatMessage>> messages(@PathVariable("sessionId") String sessionId,
                                               @RequestParam(value = "limit", required = false) Integer limit) {
         var user = AuthContext.require();
         return Result.ok(chatHistoryService.messages(user.tenantId(), user.username(), sessionId,
