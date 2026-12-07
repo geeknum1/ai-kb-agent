@@ -28,11 +28,13 @@ public class RequestIdFilter extends OncePerRequestFilter {
             requestId = UUID.randomUUID().toString().replace("-", "");
         }
         MDC.put(RequestId.MDC_KEY, requestId);
+        MDC.put("traceId", requestId);
         response.setHeader(RequestId.HEADER, requestId);
         try {
             filterChain.doFilter(request, response);
         } finally {
             MDC.remove(RequestId.MDC_KEY);
+            MDC.remove("traceId");
         }
     }
 }

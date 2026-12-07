@@ -38,8 +38,8 @@ public class RedisUsageCounter implements UsageCounter {
     private final StringRedisTemplate redis;
 
     @Override
-    public void checkAndIncrement(String userId, int requestLimit, int tokenLimit) {
-        Long result = redis.execute(CHECK_SCRIPT, List.of(key(userId)),
+    public void checkAndIncrement(String scope, int requestLimit, int tokenLimit) {
+        Long result = redis.execute(CHECK_SCRIPT, List.of(key(scope)),
                 String.valueOf(requestLimit), String.valueOf(tokenLimit), String.valueOf(TTL_SECONDS));
         if (result == null || result == 0L) {
             return;
@@ -51,18 +51,18 @@ public class RedisUsageCounter implements UsageCounter {
     }
 
     @Override
-    public void addTokens(String userId, long tokens) {
+    public void addTokens(String scope, long tokens) {
         if (tokens <= 0) {
             return;
         }
-        String key = key(userId);
+        String key = key(scope);
         redis.opsForHash().increment(key, "tokens", tokens);
         redis.expire(key, Duration.ofSeconds(TTL_SECONDS));
     }
 
     @Override
-    public Slot snapshot(String userId) {
-        String key = key(userId);
+    public Slot snapshot(String scope) {
+        String key = key(scope);
         Object requests = redis.opsForHash().get(key, "requests");
         Object tokens = redis.opsForHash().get(key, "tokens");
         return new Slot(parse(requests), parse(tokens));
@@ -79,8 +79,8 @@ public class RedisUsageCounter implements UsageCounter {
         }
     }
 
-    private static String key(String userId) {
-        String normalized = userId == null || userId.isBlank() ? "anonymous" : userId;
+    private static String key(String scope) {
+        String normalized = scope == null || scope.isBlank() ? "anonymous" : scope;
         return KEY_PREFIX + LocalDate.now() + ":" + normalized;
     }
 }

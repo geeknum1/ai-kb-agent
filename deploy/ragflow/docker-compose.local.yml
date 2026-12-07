@@ -1,0 +1,34 @@
+# 本地覆盖：只改镜像来源与内存上限，不改变官方编排结构。
+# 用法（在 deploy/ragflow 目录下）：
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml --env-file .env up -d
+services:
+  ragflow-cpu:
+    image: swr.cn-north-4.myhuaweicloud.com/infiniflow/ragflow:v1.0.0
+    mem_limit: 3g
+
+  infinity:
+    image: docker.m.daocloud.io/infiniflow/infinity:v0.7.5-x64-v3
+    mem_limit: 2g
+
+  mysql:
+    image: mysql:8.0.40
+    mem_limit: 1g
+
+  minio:
+    image: docker.m.daocloud.io/pgsty/silo:RELEASE.2026-08-06T00-00-00Z
+    mem_limit: 512m
+
+  kvrocks:
+    image: docker.m.daocloud.io/apache/kvrocks:2.16.0
+    mem_limit: 512m
+
+  nats:
+    image: docker.m.daocloud.io/library/nats:2.14.2
+    mem_limit: 256m
+
+  # Builtin 供应商（bge-m3）的向量化由 TEI 提供，镜像已内置 /data/BAAI/bge-m3
+  # 本机内存有限：降低 tokenization 线程数与单批 token 上限，避免 fp32 模型 + 激活值撑爆 4G
+  tei-cpu:
+    image: infiniflow/text-embeddings-inference:cpu-1.8
+    mem_limit: 5g
+    command: ["--model-id", "/data/BAAI/bge-m3", "--auto-truncate", "--tokenization-workers", "2", "--max-batch-tokens", "2048", "--max-client-batch-size", "8"]

@@ -20,5 +20,8 @@ public record UserCreateRequest(
         String tenantId,
 
         @NotBlank(message = "角色不能为空")
-        String role) {
+        String role,
+
+        @Size(max = 64, message = "部门长度不能超过 64")
+        String dept) {
 }

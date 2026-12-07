@@ -49,6 +49,6 @@ public class AuthService {
 
     private AuthUser toAuthUser(SysUser user) {
         return new AuthUser(user.getId(), user.getUsername(), user.getDisplayName(),
-                user.getTenantId(), user.getRole());
+                user.getTenantId(), user.getRole(), user.getDept());
     }
 }

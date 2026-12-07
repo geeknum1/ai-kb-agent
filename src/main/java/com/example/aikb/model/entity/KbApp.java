@@ -30,6 +30,8 @@ public class KbApp {
     private Double lexicalWeight;
     /** 逗号分隔的知识库 id，空表示租户下全部知识库 */
     private String kbIds;
+    /** 逗号分隔的工具白名单，空表示该应用可调用全部业务工具 */
+    private String toolNames;
     /** 应用级每日请求上限，空表示沿用全局配额 */
     private Integer dailyRequestLimit;
     /** 应用级每日 Token 上限，空表示沿用全局配额 */

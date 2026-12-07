@@ -22,6 +22,7 @@ public record AppRequest(
         @DecimalMin("0.0") @DecimalMax("1.0") Double semanticWeight,
         @DecimalMin("0.0") @DecimalMax("1.0") Double lexicalWeight,
         List<Long> kbIds,
+        List<String> toolNames,
         @Min(0) Integer dailyRequestLimit,
         @Min(0) Integer dailyTokenLimit) {
 }

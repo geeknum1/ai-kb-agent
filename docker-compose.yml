@@ -18,6 +18,8 @@ services:
       timeout: 3s
       retries: 20
 
+  # 业务系统：登录鉴权 / 限流 / 配额 / 电商业务域 + AI 网关
+  # 知识库检索、文档解析、OCR、模型调用全部由独立 AI 服务（ai-kb-service, 8081）承担
   app:
     build: .
     container_name: ai-kb-agent
@@ -26,52 +28,25 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      pgvector:
-        condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: prod
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ai_kb?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
       MYSQL_USER: kb_user
       MYSQL_PASSWORD: kb123456
-      VECTOR_STORE: pgvector
-      PGVECTOR_URL: jdbc:postgresql://pgvector:5432/ai_kb
-      PGVECTOR_USER: kb_user
-      PGVECTOR_PASSWORD: kb123456
-      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
       ADMIN_TOKEN: ${ADMIN_TOKEN:-}
       JWT_SECRET: ${JWT_SECRET:-change-me-in-production-32-bytes-minimum}
       STATE_STORE: redis
       REDIS_HOST: redis
-      # 检索收尾策略可调参数：文档锚定配额（0 关闭）、相对截断比例
-      DOC_ANCHOR_QUOTA: ${DOC_ANCHOR_QUOTA:-4}
-      DOC_ANCHOR_MIN_GAP: ${DOC_ANCHOR_MIN_GAP:-0.08}
-      # 评测时把额度调大，避免 50 题跑一半就被日限额拦住
       QUOTA_DAILY_REQUEST_LIMIT: ${QUOTA_DAILY_REQUEST_LIMIT:-200}
       QUOTA_DAILY_TOKEN_LIMIT: ${QUOTA_DAILY_TOKEN_LIMIT:-200000}
-      SCORE_CUTOFF_RATIO: ${SCORE_CUTOFF_RATIO:-0.80}
+      # 独立 AI 服务（RAG + Agent）：业务只做网关，检索与生成在 8081
+      AI_SERVICE_BASE_URL: ${AI_SERVICE_BASE_URL:-http://host.docker.internal:8081}
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-local-internal-token-2026}
       TZ: Asia/Shanghai
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "8080:8080"
-    volumes:
-      - ./uploads:/app/uploads
-
-  pgvector:
-    image: pgvector/pgvector:pg16
-    container_name: ai-kb-pgvector
-    environment:
-      POSTGRES_DB: ai_kb
-      POSTGRES_USER: kb_user
-      POSTGRES_PASSWORD: kb123456
-      TZ: Asia/Shanghai
-    ports:
-      - "5432:5432"
-    volumes:
-      - pgvector-data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U kb_user -d ai_kb"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
 
   redis:
     image: redis:7
@@ -87,16 +62,6 @@ services:
       timeout: 3s
       retries: 20
 
-  # RabbitMQ 为异步解析预留，接入时取消注释并修改 DocumentParseService。
-  #
-  # rabbitmq:
-  #   image: rabbitmq:3-management
-  #   container_name: ai-kb-rabbitmq
-  #   ports:
-  #     - "5672:5672"
-  #     - "15672:15672"
-
 volumes:
   mysql-data:
-  pgvector-data:
   redis-data:

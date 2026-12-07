@@ -19,8 +19,8 @@ public class InMemoryUsageCounter implements UsageCounter {
     private final Map<String, DailyUsage> dailyUsage = new ConcurrentHashMap<>();
 
     @Override
-    public void checkAndIncrement(String userId, int requestLimit, int tokenLimit) {
-        DailyUsage usage = currentUsage(userId);
+    public void checkAndIncrement(String scope, int requestLimit, int tokenLimit) {
+        DailyUsage usage = currentUsage(scope);
         synchronized (usage) {
             if (usage.requests >= requestLimit) {
                 throw new BizException(429, "今日调用次数已达上限，请明天再试或联系管理员");
@@ -33,31 +33,31 @@ public class InMemoryUsageCounter implements UsageCounter {
     }
 
     @Override
-    public void addTokens(String userId, long tokens) {
+    public void addTokens(String scope, long tokens) {
         if (tokens <= 0) {
             return;
         }
-        DailyUsage usage = currentUsage(userId);
+        DailyUsage usage = currentUsage(scope);
         synchronized (usage) {
             usage.tokens += tokens;
         }
     }
 
     @Override
-    public Slot snapshot(String userId) {
-        DailyUsage usage = currentUsage(userId);
+    public Slot snapshot(String scope) {
+        DailyUsage usage = currentUsage(scope);
         synchronized (usage) {
             return new Slot(usage.requests, usage.tokens);
         }
     }
 
-    private DailyUsage currentUsage(String userId) {
-        String key = LocalDate.now().format(DateTimeFormatter.ISO_DATE) + ":" + normalize(userId);
+    private DailyUsage currentUsage(String scope) {
+        String key = LocalDate.now().format(DateTimeFormatter.ISO_DATE) + ":" + normalize(scope);
         return dailyUsage.computeIfAbsent(key, keyValue -> new DailyUsage());
     }
 
-    private static String normalize(String userId) {
-        return userId == null || userId.isBlank() ? "anonymous" : userId;
+    private static String normalize(String scope) {
+        return scope == null || scope.isBlank() ? "anonymous" : scope;
     }
 
     private static final class DailyUsage {

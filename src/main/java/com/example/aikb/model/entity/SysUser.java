@@ -19,6 +19,8 @@ public class SysUser {
     private String tenantId;
     /** ADMIN / USER */
     private String role;
+    /** 部门编码；文档授权的 DEPT 主体按此匹配，为空表示未归部门 */
+    private String dept;
     /** 1=启用，0=禁用 */
     private Integer status;
     private LocalDateTime createTime;

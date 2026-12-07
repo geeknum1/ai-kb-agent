@@ -12,11 +12,14 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: ${MYSQL_USER:kb_user}
     password: ${MYSQL_PASSWORD:kb123456}
-  sql:
-    init:
-      mode: always
-      encoding: UTF-8
-      schema-locations: classpath:schema.sql
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    # 存量库没有 flyway_schema_history：基线记为 0，然后执行 V1（全部 CREATE TABLE IF NOT EXISTS）
+    baseline-on-migrate: true
+    baseline-version: 0
+    validate-on-migrate: true
+    clean-disabled: true
   data:
     redis:
       host: ${REDIS_HOST:127.0.0.1}
@@ -36,105 +39,44 @@ mybatis-plus:
     db-config:
       id-type: auto
 
+# 业务系统只保留"网关 + 业务域"需要的配置：
+# 检索、模型、向量库、OCR 全部在独立 AI 服务（ai-kb-service）
 ai:
-  # 对话模型：OpenAI 兼容协议，默认 DeepSeek
-  base-url: https://api.deepseek.com
-  api-key: ${DEEPSEEK_API_KEY:}
-  chat-model: deepseek-chat
-  timeout-seconds: 30
-  max-retries: 2
-  # 熔断与降级
-  protection:
-    failure-threshold: 5
-    open-seconds: 30
-  # 日限额（进程内计数，多实例部署时替换为 Redis）
+  service:
+    base-url: ${AI_SERVICE_BASE_URL:http://127.0.0.1:8081}
+    token: ${AI_SERVICE_TOKEN:}
+    connect-timeout-ms: 3000
+    read-timeout-ms: 180000
+  # 配额：真相在业务库 ai_quota_policy，这里是缺省值
   quota:
-    enabled: true
+    enabled: ${QUOTA_ENABLED:true}
     daily-request-limit: ${QUOTA_DAILY_REQUEST_LIMIT:200}
     daily-token-limit: ${QUOTA_DAILY_TOKEN_LIMIT:200000}
-  # 成本估算（元 / 千 token）
-  cost:
-    prompt-per-1k: 0.001
-    completion-per-1k: 0.002
-  # 向量化：onnx=本地 BGE 模型（推荐）；local=哈希向量；openai=OpenAI 兼容接口
-  embedding:
-    mode: onnx
-    dimension: 512
-    base-url: ${EMBEDDING_BASE_URL:}
-    api-key: ${EMBEDDING_API_KEY:}
-    model: ${EMBEDDING_MODEL:text-embedding-3-small}
-  # 向量存储：pgvector=PostgreSQL（默认）；milvus=Milvus；memory=进程内
-  vector:
-    store: ${VECTOR_STORE:pgvector}
-    milvus:
-      # 阿里云 Milvus 版（cn-hangzhou）公网地址；同 VPC 内建议用 -internal 内网地址
-      uri: ${MILVUS_URI:http://c-8309eb89e324315c.milvus.aliyuncs.com:19530}
-      # 不要在此写入真实凭据，使用 MILVUS_TOKEN 环境变量注入
-      token: ${MILVUS_TOKEN:}
-      collection: ${MILVUS_COLLECTION:ai_kb_chunks}
-    pgvector:
-      url: ${PGVECTOR_URL:jdbc:postgresql://127.0.0.1:5432/ai_kb}
-      username: ${PGVECTOR_USER:kb_user}
-      password: ${PGVECTOR_PASSWORD:kb123456}
-      table: ${PGVECTOR_TABLE:ai_kb_chunks}
   # 对外开放接口：应用 API Key 鉴权 + 分钟级限流
   open-api:
     rate-limit-per-minute: ${OPEN_API_RATE_LIMIT:60}
-  # OCR：图片与扫描 PDF；需先启动 tools/ocr 下的本地 RapidOCR 服务
-  ocr:
-    enabled: ${OCR_ENABLED:true}
-    endpoint: ${OCR_ENDPOINT:http://127.0.0.1:8089/ocr}
-    connect-timeout-seconds: 3
-    read-timeout-seconds: 60
-    # PDF 文本少于该字符数时视为扫描件并逐页 OCR
-    pdf-min-text-length: 50
-    pdf-max-pages: 30
-    pdf-render-dpi: 150
+  # 应用管理页新建应用时的默认检索参数（实际检索由 AI 服务执行）
   rag:
-    # semantic=按标题/段落切分；fixed=固定长度
-    chunk-strategy: semantic
-    chunk-size: 400
-    chunk-overlap: 80
-    min-chunk-length: 20
-    # 粗召回 TopN -> RRF 融合 -> 重排 -> 阈值过滤 -> 取 TopK 进 Prompt
+    top-k: 5
+    min-score: 0.2
     recall-top-n: 50
-    # 混合检索：向量召回 + BM25 关键词召回，按权重融合
     hybrid-enabled: true
     semantic-weight: 0.60
     lexical-weight: 0.40
-    # 重排：local=本地 BM25 融合；http=远程 rerank 服务（失败自动回退本地）
-    rerank:
-      provider: ${RERANK_PROVIDER:semantic}
-      endpoint: ${RERANK_ENDPOINT:}
-      timeout-seconds: 5
-      max-documents: 50
-    # 切片总数不超过该值时全量重排，超过后退化为粗召回
-    rerank-full-scan-threshold: 1000
-    top-k: 5
-    min-score: 0.2
-    # 文档级聚焦权重（0 关闭）：按文档 top2 切片均分聚合，压制零散噪声切片
-    doc-focus-weight: ${DOC_FOCUS_WEIGHT:0.35}
-    # 相对分数截断（0 关闭）：只保留不低于首位分数该比例的来源
-    score-cutoff-ratio: ${SCORE_CUTOFF_RATIO:0.80}
-    # 文档锚定（0 关闭）：锚文档至少占用的槽位数，其余槽位按全局分回填
-    doc-anchor-quota: ${DOC_ANCHOR_QUOTA:4}
-    # 锚定置信门槛：首位切片分须比其它文档最高分高该比例才锚定（0 不做门槛）
-    doc-anchor-min-gap: ${DOC_ANCHOR_MIN_GAP:0.08}
-    max-context-tokens: 3000
-    memory-max-turns: 6
-    memory-summary-enabled: true
 
 app:
-  upload-dir: ./uploads
-  # 文档解析异步开关；关闭后上传接口同步解析
-  doc-parse:
-    async: true
+  # 日志保留期：审计默认 365 天，幂等键 7 天；每日 03:30 清理
+  retention:
+    enabled: ${LOG_RETENTION_ENABLED:true}
+    audit-days: ${AUDIT_RETENTION_DAYS:365}
+    batch-size: 2000
+    max-per-run: 200000
+    cron: ${LOG_RETENTION_CRON:0 30 3 * * *}
   # 配置后管理接口需携带 X-Admin-Token 请求头
   admin-token: ${ADMIN_TOKEN:}
-  # 共享状态：memory=单机内存；redis=多实例共享会话记忆与额度计数
+  # 共享状态：memory=单机内存；redis=多实例共享额度计数
   state:
     store: ${STATE_STORE:memory}
-    memory-ttl-minutes: 10080
   auth:
     # HS256 密钥，至少 32 字节，生产必须用 JWT_SECRET 覆盖
     jwt-secret: ${JWT_SECRET:dev-only-secret-change-me-32bytes!}
@@ -146,7 +88,7 @@ app:
 
 logging:
   pattern:
-    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{requestId:-}] %logger{36} - %msg%n"
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [trace=%X{traceId:-} req=%X{requestId:-}] %logger{36} - %msg%n"
   level:
     com.example.aikb: info
 
@@ -164,11 +106,6 @@ management:
   metrics:
     tags:
       application: ai-kb-agent
-    distribution:
-      # 检索与问答耗时直方图，便于算 P95/P99
-      percentiles-histogram:
-        aikb.rag.retrieval: true
-        aikb.rag.answer: true
   health:
     # Redis 健康由 StateStoreHealthIndicator 按 app.state.store 判断，避免 memory 模式误报 DOWN
     redis:

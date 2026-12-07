@@ -1,0 +1,111 @@
+{
+  "AgentChatRequest": [
+    "sessionId",
+    "message",
+    "appId"
+  ],
+  "AgentChatResponse": [
+    "requestId",
+    "sessionId",
+    "answer",
+    "degraded",
+    "toolCalls",
+    "elapsedMs"
+  ],
+  "AskRequest": [
+    "sessionId",
+    "question",
+    "topK",
+    "appId"
+  ],
+  "AskResponse": [
+    "requestId",
+    "sessionId",
+    "answer",
+    "refused",
+    "degraded",
+    "sources",
+    "promptTokens",
+    "completionTokens",
+    "elapsedMs",
+    "grounded",
+    "citations",
+    "invalidCitations"
+  ],
+  "ChunkStatusRequest": [
+    "enabled"
+  ],
+  "ChunkUpdateRequest": [
+    "content"
+  ],
+  "ChunkVO": [
+    "id",
+    "chunkIndex",
+    "sectionTitle",
+    "length",
+    "preview",
+    "content",
+    "enabled"
+  ],
+  "DocVO": [
+    "id",
+    "fileName",
+    "fileType",
+    "fileSize",
+    "chunkCount",
+    "status",
+    "uploader",
+    "tenantId",
+    "kbId",
+    "errorMessage",
+    "createTime"
+  ],
+  "HitTestRequest": [
+    "question",
+    "topK",
+    "appId",
+    "kbId"
+  ],
+  "HitTestVO": [
+    "chunkId",
+    "docId",
+    "kbId",
+    "fileName",
+    "sectionTitle",
+    "chunkIndex",
+    "score",
+    "semanticScore",
+    "lexicalScore",
+    "content"
+  ],
+  "KnowledgeBaseRequest": [
+    "name",
+    "description"
+  ],
+  "KnowledgeBaseVO": [
+    "id",
+    "name",
+    "description",
+    "tenantId",
+    "docCount",
+    "chunkCount",
+    "createTime"
+  ],
+  "SourceRef": [
+    "docId",
+    "fileName",
+    "sectionTitle",
+    "chunkIndex",
+    "score",
+    "snippet",
+    "chunkId"
+  ],
+  "ToolCallView": [
+    "toolName",
+    "label",
+    "args",
+    "success",
+    "sideEffect",
+    "elapsedMs"
+  ]
+}

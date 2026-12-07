@@ -12,5 +12,8 @@ public record UserUpdateRequest(
 
         @NotBlank(message = "租户不能为空")
         @Size(max = 64, message = "租户长度不能超过 64")
-        String tenantId) {
+        String tenantId,
+
+        @Size(max = 64, message = "部门长度不能超过 64")
+        String dept) {
 }

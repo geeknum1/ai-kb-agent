@@ -79,6 +79,7 @@ public class UserAdminService {
         user.setDisplayName(displayName(request.displayName(), username));
         user.setTenantId(request.tenantId().trim());
         user.setRole(role);
+        user.setDept(normalizeDept(request.dept()));
         user.setStatus(1);
         user.setCreateTime(LocalDateTime.now());
         user.setUpdateTime(LocalDateTime.now());
@@ -108,6 +109,7 @@ public class UserAdminService {
         user.setDisplayName(displayName(request.displayName(), user.getUsername()));
         user.setRole(role);
         user.setTenantId(tenantId);
+        user.setDept(normalizeDept(request.dept()));
         user.setUpdateTime(LocalDateTime.now());
         sysUserMapper.updateById(user);
 
@@ -164,6 +166,17 @@ public class UserAdminService {
         return normalized;
     }
 
+    private static String normalizeDept(String dept) {
+        String value = trimToNull(dept);
+        if (value == null) {
+            return null;
+        }
+        if (value.length() > 64) {
+            throw new BizException(400, "部门长度不能超过 64");
+        }
+        return value;
+    }
+
     private static String displayName(String value, String fallback) {
         String trimmed = trimToNull(value);
         return trimmed == null ? fallback : trimmed;
@@ -179,7 +192,7 @@ public class UserAdminService {
 
     private UserAdminVO toVO(SysUser user) {
         return new UserAdminVO(user.getId(), user.getUsername(), user.getDisplayName(),
-                user.getTenantId(), user.getRole(), user.getStatus(),
+                user.getTenantId(), user.getRole(), user.getDept(), user.getStatus(),
                 user.getCreateTime(), user.getUpdateTime());
     }
 }

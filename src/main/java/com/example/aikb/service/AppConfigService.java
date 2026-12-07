@@ -38,7 +38,6 @@ public class AppConfigService {
 
     private final KbAppMapper kbAppMapper;
     private final KbAppVersionMapper kbAppVersionMapper;
-    private final KnowledgeBaseService knowledgeBaseService;
     private final AiProperties aiProperties;
     private final ObjectMapper objectMapper;
     private final PromptTemplateRenderer promptTemplateRenderer;
@@ -48,22 +47,22 @@ public class AppConfigService {
     public record EffectiveConfig(Long appId, String appName, String systemPrompt,
                                   Map<String, String> promptVariables, int topK, double minScore,
                                   int recallTopN, boolean hybridEnabled, double semanticWeight,
-                                  double lexicalWeight, List<Long> docIds) {
+                                  double lexicalWeight, List<Long> docIds, List<String> toolNames) {
     }
 
     public EffectiveConfig resolve(Long appId, String tenantId) {
-        AiProperties.Rag rag = aiProperties.getRag();
+        AiProperties.RagDefaults rag = aiProperties.getRag();
         if (appId == null) {
             return new EffectiveConfig(null, "默认助手", null, Map.of(), rag.getTopK(),
                     rag.getMinScore(), rag.getRecallTopN(), rag.isHybridEnabled(),
-                    rag.getSemanticWeight(), rag.getLexicalWeight(), null);
+                    rag.getSemanticWeight(), rag.getLexicalWeight(), null, List.of());
         }
         KbApp app = kbAppMapper.selectById(appId);
         if (app == null || !tenantId.equals(app.getTenantId()) || Boolean.FALSE.equals(app.getStatus())) {
             throw new BizException(404, "应用不存在：" + appId);
         }
         List<Long> kbIds = parseKbIds(app.getKbIds());
-        List<Long> docIds = knowledgeBaseService.docIdsOfKbs(kbIds, tenantId);
+        List<Long> docIds = null; // 知识库与文档归属独立 AI 服务，业务侧不再解析文档集合
         return new EffectiveConfig(
                 app.getId(),
                 app.getName(),
@@ -75,7 +74,7 @@ public class AppConfigService {
                 app.getHybridEnabled() == null ? rag.isHybridEnabled() : app.getHybridEnabled(),
                 app.getSemanticWeight() == null ? rag.getSemanticWeight() : app.getSemanticWeight(),
                 app.getLexicalWeight() == null ? rag.getLexicalWeight() : app.getLexicalWeight(),
-                docIds);
+                docIds, parseToolNames(app.getToolNames()));
     }
 
     public List<AppVO> list(boolean includeDisabled) {
@@ -220,7 +219,7 @@ public class AppConfigService {
     }
 
     private void apply(KbApp app, AppRequest request) {
-        AiProperties.Rag rag = aiProperties.getRag();
+        AiProperties.RagDefaults rag = aiProperties.getRag();
         app.setName(request.name().trim());
         app.setDescription(request.description());
         app.setSystemPrompt(request.systemPrompt());
@@ -237,6 +236,8 @@ public class AppConfigService {
         app.setSemanticWeight(request.semanticWeight() == null ? rag.getSemanticWeight() : request.semanticWeight());
         app.setLexicalWeight(request.lexicalWeight() == null ? rag.getLexicalWeight() : request.lexicalWeight());
         app.setKbIds(request.kbIds() == null || request.kbIds().isEmpty() ? null : joinKbIds(request.kbIds()));
+        app.setToolNames(request.toolNames() == null || request.toolNames().isEmpty()
+                ? null : String.join(",", request.toolNames()));
         app.setDailyRequestLimit(normalizeLimit(request.dailyRequestLimit()));
         app.setDailyTokenLimit(normalizeLimit(request.dailyTokenLimit()));
     }
@@ -321,7 +322,7 @@ public class AppConfigService {
             return;
         }
         for (Long kbId : kbIds) {
-            knowledgeBaseService.requireOwned(kbId);
+            // 知识库归属独立 AI 服务，业务侧不做本地归属校验，由 AI 服务返回 403/404
         }
     }
 
@@ -343,9 +344,20 @@ public class AppConfigService {
                 readVariables(app.getPromptVariables()), app.getVersion() == null ? 1 : app.getVersion(),
                 app.getTopK(), app.getMinScore(), app.getRecallTopN(), app.getHybridEnabled(),
                 app.getSemanticWeight(), app.getLexicalWeight(), parseKbIds(app.getKbIds()),
+                parseToolNames(app.getToolNames()),
                 app.getDailyRequestLimit(), app.getDailyTokenLimit(),
                 revealKey ? app.getApiKey() : maskKey(app.getApiKey()),
                 app.getTenantId(), app.getStatus(), app.getCreateTime());
+    }
+
+    private static List<String> parseToolNames(String value) {
+        if (value == null || value.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(value.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .toList();
     }
 
     private static String maskKey(String apiKey) {

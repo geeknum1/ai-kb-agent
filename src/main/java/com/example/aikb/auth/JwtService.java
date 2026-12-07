@@ -40,6 +40,7 @@ public class JwtService {
                 .claim("displayName", user.displayName())
                 .claim("tenantId", user.tenantId())
                 .claim("role", user.role())
+                .claim("dept", user.dept())
                 .issuer(properties.getIssuer())
                 .issuedAt(now)
                 .expiration(expiry)
@@ -60,7 +61,8 @@ public class JwtService {
                 claims.get("username", String.class),
                 claims.get("displayName", String.class),
                 claims.get("tenantId", String.class),
-                claims.get("role", String.class));
+                claims.get("role", String.class),
+                claims.get("dept", String.class));
     }
 
     public long expiresInSeconds() {

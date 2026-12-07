@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Mucha">
-    <link rel="stylesheet" href="/assets/app.css?v=20261215">
+    <link rel="stylesheet" href="/assets/app.css?v=20261234">
 </head>
 <body>
 <div class="aurora" aria-hidden="true">
@@ -75,30 +75,57 @@
         </div>
 
         <nav class="nav" aria-label="主导航">
+            <span class="nav-group">工作台</span>
             <button class="nav-item active" data-page="overview">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9zm0 7h6v-5H4v5zm10 0h6V11h-6v9zm0-16v5h6V4h-6z"/></svg>
                 <span>运营概览</span>
+            </button>
+
+            <span class="nav-group">订单与履约</span>
+            <button class="nav-item" data-page="orders">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v16.2l-3.1-1.9-2.9 1.9-3-1.9-3 1.9V4a1 1 0 0 1 1-1zm2 4h8v1.6H8V7zm0 3.6h8V12H8v-1.4zm0 3.6h5v1.6H8v-1.6z"/></svg>
+                <span>订单管理</span>
+            </button>
+            <button class="nav-item" data-page="products">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l8 4v10.8l-8 4-8-4V6.6l8-4zm0 2.1L6.6 7.4 12 10.2l5.4-2.8L12 4.7zM6 8.9v7.4l5 2.5v-7.4L6 8.9zm7 10v-7.5l5-2.5v7.4l-5 2.6z"/></svg>
+                <span>商品库存</span>
+            </button>
+            <button class="nav-item" data-page="customers">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0-1.6a2.4 2.4 0 1 1 0-4.8 2.4 2.4 0 0 1 0 4.8zM4 20.4v-1.2c0-2.8 2.6-4.8 6-4.8h4c3.4 0 6 2 6 4.8v1.2h-1.8v-1.2c0-1.8-1.7-3.1-4.2-3.1h-4c-2.5 0-4.2 1.3-4.2 3.1v1.2H4z"/></svg>
+                <span>客户档案</span>
+            </button>
+            <button class="nav-item" data-page="aftersale">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.6L4.6 9H9V7.2h6.4A3.6 3.6 0 0 1 19 10.8v.4h1.8v-.4A5.4 5.4 0 0 0 15.4 5.4H9V4.6z" fill="none" stroke-width="1.7" stroke-linejoin="round"/><path d="M15 19.4L19.4 15H15v1.8H8.6A3.6 3.6 0 0 1 5 13.2V13H3.2v.2a5.4 5.4 0 0 0 5.4 5.4H15v.8z" fill="none" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                <span>售后工单</span>
+            </button>
+            <button class="nav-item" data-page="approvals">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l7.4 3.3v5.1c0 4.4-3 8.1-7.4 9.9-4.4-1.8-7.4-5.5-7.4-9.9V6.1L12 2.8zm-1.2 11.9l4.7-4.7-1.3-1.3-3.4 3.4-1.7-1.7L7.8 11.7l3 3z"/></svg>
+                <span>审批中心</span>
+            </button>
+            <button class="nav-item" data-page="rules">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.8h8.6L19 7.2v14H6a1.2 1.2 0 0 1-1.2-1.2V4A1.2 1.2 0 0 1 6 2.8zm1.2 1.8v13.6h10V9.4h-3.4V4.6H7.2zm1.6 5h6v1.5h-6V9.6zm0 3.2h6v1.5h-6v-1.5zm0 3.2h4v1.5h-4v-1.5z"/></svg>
+                <span>业务规则</span>
+            </button>
+
+            <span class="nav-group">知识与智能</span>
+            <button class="nav-item" data-page="chat">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-2l-3 3-3-3H7a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3zm2 3.5h.01M15 11.5h.01" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <span>智能问答</span>
             </button>
             <button class="nav-item" data-page="knowledge">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5v-13zM6.5 5H17v14H6.5a.5.5 0 0 0-.5.5v-14z"/></svg>
                 <span>知识库</span>
             </button>
-            <button class="nav-item" data-page="apps">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke-width="1.6" stroke-linejoin="round"/></svg>
-                <span>应用管理</span>
-            </button>
-            <button class="nav-item" data-page="rag">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8 8 0 0 0-8 8c0 2.4 1.1 4.6 2.8 6L6 21l4.2-1.2c.6.1 1.2.2 1.8.2a8 8 0 0 0 0-16z"/></svg>
-                <span>知识问答</span>
-            </button>
             <button class="nav-item" data-page="hittest">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4.2-4.2" fill="none" stroke-width="1.8" stroke-linecap="round"/></svg>
                 <span>命中测试</span>
             </button>
-            <button class="nav-item" data-page="agent">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-2l-3 3-3-3H7a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3zm2 3.5h.01M15 11.5h.01" stroke-width="1.6" stroke-linecap="round"/></svg>
-                <span>业务 Agent</span>
+            <button class="nav-item" data-page="apps">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                <span>应用管理</span>
             </button>
+
+            <span class="nav-group">系统</span>
             <button class="nav-item" data-page="stats">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V9m7 11V4m7 16v-7" stroke-width="2" stroke-linecap="round"/></svg>
                 <span>运营统计</span>
@@ -144,78 +171,216 @@
 
         <div class="pages">
             <section class="page active" id="page-overview">
-                <div class="hero">
+                <div class="hero hero-workbench">
                     <div class="hero-copy">
-                        <span class="hero-tag">PRIVATE KNOWLEDGE · AGENT READY</span>
-                        <h2>让企业知识<br><em>成为可调用的能力</em></h2>
-                        <p>文档入库、语义检索、工具编排与成本治理，全部收敛在一个控制台。</p>
+                        <span class="hero-tag">ORDER OPS · KNOWLEDGE · AGENT</span>
+                        <h2>订单在这里流转<br><em>知识在这里被调用</em></h2>
+                        <p>同一个控制台：查单、发货、审售后；也可以一句话让 Agent 取数、判规则、走审批。</p>
                         <div class="hero-actions">
-                            <button class="btn primary" data-goto="rag">开始提问</button>
-                            <button class="btn ghost" data-goto="knowledge">上传文档</button>
+                            <button class="btn primary" data-goto="orders">进入订单台</button>
+                            <button class="btn ghost" data-goto="chat">问知识或办业务</button>
                         </div>
                     </div>
-                    <div class="hero-orbit" aria-hidden="true">
-                        <div class="orbit-ring ring-a"></div>
-                        <div class="orbit-ring ring-b"></div>
-                        <div class="orbit-core">RAG</div>
-                        <span class="orbit-node node-a">RETRIEVE</span>
-                        <span class="orbit-node node-b">RERANK</span>
-                        <span class="orbit-node node-c">AGENT</span>
+                    <div class="hero-side">
+                        <form class="assist-form" id="assistForm">
+                            <label for="assistInput">副驾快问</label>
+                            <div class="assist-row">
+                                <input id="assistInput" placeholder="例如：查一下 SO20261201001 的状态" autocomplete="off">
+                                <button class="send-btn gold" type="submit" aria-label="交给 Agent">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                </button>
+                            </div>
+                            <div class="assist-tips">
+                                <button type="button" data-assist="查一下订单 SO20261201001 的状态">查单据</button>
+                                <button type="button" data-assist="7 天无理由退货规则是什么？">查规则</button>
+                                <button type="button" data-assist="帮我评估 SO20261201001 能否退货">评估退货</button>
+                            </div>
+                        </form>
+                        <div class="assist-stats" id="assistStats">
+                            <span>知识文档 <b id="asDocs">—</b></span>
+                            <span>切片 <b id="asChunks">—</b></span>
+                            <span>今日调用 <b id="asCalls">—</b></span>
+                        </div>
                     </div>
                 </div>
 
                 <div class="kpi-row">
                     <article class="kpi-card">
-                        <span class="kpi-label">知识文档</span>
-                        <strong id="kpiDocs">—</strong>
-                        <small>已入库文档数</small>
+                        <span class="kpi-label">订单总数</span>
+                        <strong id="kpiOrders">—</strong>
+                        <small id="kpiOrdersSub">全部渠道</small>
                     </article>
                     <article class="kpi-card">
-                        <span class="kpi-label">知识切片</span>
-                        <strong id="kpiChunks">—</strong>
-                        <small>可检索片段总数</small>
+                        <span class="kpi-label">累计 GMV</span>
+                        <strong id="kpiGmv">—</strong>
+                        <small>不含已取消</small>
                     </article>
                     <article class="kpi-card">
-                        <span class="kpi-label">今日调用</span>
-                        <strong id="kpiCalls">—</strong>
-                        <small>RAG + Agent 次数</small>
+                        <span class="kpi-label">在售商品</span>
+                        <strong id="kpiOnSale">—</strong>
+                        <small>可直接下单的 SKU</small>
                     </article>
                     <article class="kpi-card accent">
-                        <span class="kpi-label">今日 Token</span>
-                        <strong id="kpiTokens">—</strong>
-                        <small id="kpiCost">成本估算 —</small>
+                        <span class="kpi-label">待处理</span>
+                        <strong id="kpiPending">—</strong>
+                        <small id="kpiPendingSub">售后 · 审批</small>
                     </article>
                 </div>
 
-                <div class="split">
+                <div class="split workbench-split">
                     <section class="panel">
                         <div class="panel-head">
-                            <h3>知识库文档</h3>
-                            <button class="link-btn" data-goto="knowledge">管理全部 →</button>
+                            <h3>最近订单</h3>
+                            <button class="link-btn" data-goto="orders">管理全部 →</button>
                         </div>
-                        <div class="mini-docs" id="overviewDocs"></div>
+                        <div class="order-table compact" id="recentOrders"></div>
                     </section>
                     <section class="panel">
                         <div class="panel-head">
-                            <h3>能力矩阵</h3>
-                            <span class="panel-note">RAG · AGENT · GOVERNANCE</span>
+                            <h3>待办与知识</h3>
+                            <span class="panel-note">TO-DO · KNOWLEDGE</span>
                         </div>
-                        <ul class="cap-list">
-                            <li>
-                                <span class="cap-icon mint">01</span>
-                                <div><b>检索增强生成</b><small>语义切片 · 粗召回 · 重排 · 阈值 · 引用溯源</small></div>
-                            </li>
-                            <li>
-                                <span class="cap-icon gold">02</span>
-                                <div><b>业务 Agent</b><small>单据查询 · 规则校验 · 多轮工具编排</small></div>
-                            </li>
-                            <li>
-                                <span class="cap-icon blue">03</span>
-                                <div><b>生产治理</b><small>熔断降级 · Token 限额 · 租户隔离 · 全链路日志</small></div>
-                            </li>
-                        </ul>
+                        <ul class="todo-list" id="todoList"></ul>
+                        <div class="knowledge-strip" id="knowledgeStrip"></div>
                     </section>
                 </div>
+            </section>
+
+            <section class="page" id="page-orders">
+                <div class="section-intro">
+                    <p>统一处理建单、收款、发货与取消；每张单都可以一键交给 Agent 判断退货与审批。</p>
+                    <span class="section-meta">ORDER · FULFILLMENT · AGENT HANDOFF</span>
+                </div>
+                <section class="panel">
+                    <div class="panel-head">
+                        <h3>订单列表 <span class="count" id="orderCount">0</span></h3>
+                        <div class="head-actions">
+                            <button class="btn ghost small" id="orderRefresh">刷新</button>
+                            <button class="btn primary small" id="orderCreateBtn">新建订单</button>
+                        </div>
+                    </div>
+                    <form class="filter-bar" id="orderFilter">
+                        <input id="orderKeyword" placeholder="搜索单号 / 客户" aria-label="搜索订单">
+                        <select id="orderStatus" aria-label="订单状态">
+                            <option value="">全部状态</option>
+                            <option value="NEW">待支付</option>
+                            <option value="PAID">已支付</option>
+                            <option value="SHIPPED">已发货</option>
+                            <option value="COMPLETED">已完成</option>
+                            <option value="CANCELLED">已取消</option>
+                        </select>
+                        <button class="btn primary small" type="submit">筛选</button>
+                        <button class="btn ghost small" type="reset" id="orderFilterReset">重置</button>
+                    </form>
+                    <div class="table-scroll">
+                        <div class="order-table" id="orderTable"></div>
+                    </div>
+                </section>
+            </section>
+
+            <section class="page" id="page-products">
+                <div class="section-intro">
+                    <p>商品、价格与库存是下单与退货评估的依据，库存不足时下单会被直接拒绝。</p>
+                    <span class="section-meta">SKU · PRICE · STOCK</span>
+                </div>
+                <section class="panel">
+                    <div class="panel-head">
+                        <h3>商品列表 <span class="count" id="productCount">0</span></h3>
+                        <div class="head-actions">
+                            <button class="btn ghost small" id="productRefresh">刷新</button>
+                            <button class="btn primary small" id="productCreateBtn">新建商品</button>
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <div class="data-table product-table" id="productTable"></div>
+                    </div>
+                </section>
+            </section>
+
+            <section class="page" id="page-customers">
+                <div class="section-intro">
+                    <p>客户等级、累计金额与标签会进入 Agent 的客户画像工具，用于额度与售后判断。</p>
+                    <span class="section-meta">CUSTOMER 360</span>
+                </div>
+                <section class="panel">
+                    <div class="panel-head">
+                        <h3>客户列表 <span class="count" id="customerCount">0</span></h3>
+                        <div class="head-actions">
+                            <button class="btn ghost small" id="customerRefresh">刷新</button>
+                            <button class="btn primary small" id="customerCreateBtn">新建客户</button>
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <div class="data-table customer-table" id="customerTable"></div>
+                    </div>
+                </section>
+            </section>
+
+            <section class="page" id="page-aftersale">
+                <div class="section-intro">
+                    <p>售后单来自 Agent 或人工登记，通过后才进入退款流程；驳回需给出原因。</p>
+                    <span class="section-meta">RETURN · REFUND · EXCHANGE</span>
+                </div>
+                <section class="panel">
+                    <div class="panel-head">
+                        <h3>售后工单 <span class="count" id="afterSaleCount">0</span></h3>
+                        <div class="head-actions">
+                            <select id="afterSaleFilter" class="inline-select" aria-label="售后状态">
+                                <option value="">全部状态</option>
+                                <option value="PENDING">待审批</option>
+                                <option value="APPROVED">已通过</option>
+                                <option value="REJECTED">已驳回</option>
+                            </select>
+                            <button class="btn ghost small" id="afterSaleRefresh">刷新</button>
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <div class="data-table aftersale-table" id="afterSaleTable"></div>
+                    </div>
+                </section>
+            </section>
+
+            <section class="page" id="page-approvals">
+                <div class="section-intro">
+                    <p>单笔退款达到阈值（默认 500 元）会生成审批任务，通过后售后单才可继续。</p>
+                    <span class="section-meta">THRESHOLD · TWO-STEP APPROVAL</span>
+                </div>
+                <section class="panel">
+                    <div class="panel-head">
+                        <h3>审批任务 <span class="count" id="approvalCount">0</span></h3>
+                        <div class="head-actions">
+                            <select id="approvalFilter" class="inline-select" aria-label="审批状态">
+                                <option value="">全部状态</option>
+                                <option value="PENDING">待审批</option>
+                                <option value="APPROVED">已通过</option>
+                                <option value="REJECTED">已驳回</option>
+                            </select>
+                            <button class="btn ghost small" id="approvalRefresh">刷新</button>
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <div class="data-table approval-table" id="approvalTable"></div>
+                    </div>
+                </section>
+            </section>
+
+            <section class="page" id="page-rules">
+                <div class="section-intro">
+                    <p>规则表同时是业务配置与 Agent 的知识来源，修改后下一次问答即生效。</p>
+                    <span class="section-meta">POLICY AS DATA</span>
+                </div>
+                <section class="panel">
+                    <div class="panel-head">
+                        <h3>业务规则 <span class="count" id="ruleCount">0</span></h3>
+                        <div class="head-actions">
+                            <button class="btn ghost small" id="ruleRefresh">刷新</button>
+                            <button class="btn primary small" id="ruleCreateBtn">新建规则</button>
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <div class="data-table rule-table" id="ruleTable"></div>
+                    </div>
+                </section>
             </section>
 
             <section class="page" id="page-knowledge">
@@ -233,13 +398,14 @@
                 <div class="knowledge-grid">
                     <section class="panel upload-panel">
                         <div class="panel-head"><h3>上传文档</h3><span class="panel-note">UPLOAD</span></div>
+                        <input type="file" id="fileInput" accept=".txt,.md,.markdown,.pdf,.doc,.docx,.xlsx,.png,.jpg,.jpeg,.bmp,.webp" multiple hidden>
                         <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="选择或拖拽文件">
-                            <input type="file" id="fileInput" accept=".txt,.md,.markdown,.pdf,.doc,.docx,.xlsx,.png,.jpg,.jpeg,.bmp,.webp" multiple hidden>
                             <div class="drop-icon">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5M5 19h14" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </div>
                             <p><b>拖拽一个或多个文件到此处</b></p>
-                            <p class="muted">或点击批量选择，单文件不超过 20MB</p>
+                            <p class="muted">支持 txt / md / pdf / doc / docx / xlsx / 图片，单文件不超过 20MB</p>
+                            <button class="btn primary small" id="pickFileBtn" type="button">选择文件</button>
                         </div>
                         <div class="upload-meta hidden" id="uploadMeta">
                             <div class="meta-row"><span>已选文件</span><b id="upCount">—</b></div>
@@ -300,64 +466,58 @@
                 </section>
             </section>
 
-            <section class="page" id="page-rag">
+            <section class="page" id="page-chat">
                 <div class="chat-shell">
                     <div class="chat-head">
                         <div>
-                            <h3>知识问答</h3>
-                            <p>只依据私有资料回答，并标注来源文件与章节</p>
+                            <h3>智能问答</h3>
+                            <p>一句提问自动判断：闲聊、知识库还是业务办理</p>
                         </div>
-                        <div class="chat-badges"><select id="ragApp" class="chat-app-select" aria-label="应用配置"></select><span class="badge">RAG</span><span class="badge ghost">引用溯源</span></div>
-                    </div>
-                    <div class="messages" id="ragMessages">
-                        <div class="empty-state">
-                            <div class="empty-mark">?</div>
-                            <h4>从你的知识库开始</h4>
-                            <p>提问后系统会先检索切片，再依据资料生成回答。</p>
-                            <div class="prompt-grid" id="ragPrompts">
-                                <button data-prompt="Rerank 在 RAG 链路里起什么作用？">Rerank 的作用是什么？</button>
-                                <button data-prompt="Milvus 默认端口是多少？">Milvus 默认端口？</button>
-                                <button data-prompt="第 9—10 天做了哪些检索优化？">第 9—10 天的优化</button>
-                            </div>
+                        <div class="chat-badges">
+                            <select id="chatApp" class="chat-app-select" aria-label="应用配置"></select>
                         </div>
                     </div>
-                    <form class="composer" id="ragForm">
-                        <textarea id="ragInput" rows="1" placeholder="向知识库提问，例如：Rerank 在 RAG 链路里起什么作用？" aria-label="输入问题"></textarea>
-                        <button class="send-btn" type="submit" aria-label="发送">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <div class="intent-bar">
+                        <span class="intent-label">意图</span>
+                        <div class="mode-switch" id="chatModes" role="group" aria-label="问答意图">
+                            <button type="button" data-mode="auto" class="active">自动</button>
+                            <button type="button" data-mode="kb">知识库</button>
+                            <button type="button" data-mode="agent">业务办理</button>
+                        </div>
+                        <span class="intent-hint" id="intentHint">自动判断：闲聊直接答、制度类查知识库、单据类调业务接口</span>
+                        <button class="link-btn intent-new" type="button" id="chatHistory">历史</button>
+                        <button class="link-btn intent-new" type="button" id="chatNewSession">新会话</button>
+                    </div>
+                    <div class="biz-context hidden" id="agentContext">
+                        <span class="biz-context-label">当前单据</span>
+                        <b id="agentContextOrder">—</b>
+                        <button class="link-btn" type="button" id="agentContextView">查看订单</button>
+                        <button class="icon-btn" type="button" id="agentContextClear" aria-label="清除单据上下文">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke-width="1.8" stroke-linecap="round"/></svg>
                         </button>
-                        <div class="composer-meta"><span>Enter 发送 · Shift+Enter 换行</span><span class="mono" id="ragSession"></span></div>
-                    </form>
-                </div>
-            </section>
-
-            <section class="page" id="page-agent">
-                <div class="chat-shell">
-                    <div class="chat-head">
-                        <div>
-                            <h3>业务 Agent</h3>
-                            <p>自主判断并调用内部工具，多轮取数后汇总回答</p>
-                        </div>
-                        <div class="chat-badges"><select id="agentApp" class="chat-app-select" aria-label="应用配置"></select><span class="badge gold">AGENT</span><span class="badge ghost">工具编排</span></div>
                     </div>
-                    <div class="messages" id="agentMessages">
+                    <div class="messages" id="chatMessages">
                         <div class="empty-state">
                             <div class="empty-mark gold">⌘</div>
-                            <h4>把任务交给 Agent</h4>
-                            <p>支持单据查询、规则校验与知识库检索，可连续调用多个工具。</p>
-                            <div class="prompt-grid" id="agentPrompts">
-                                <button data-prompt="查一下单据 SO20240101001 的状态">查单据状态</button>
-                                <button data-prompt="查一下单据 SO20240101001 的状态，并按授信规则判断金额是否超限">单据 + 规则判断</button>
-                                <button data-prompt="7 天无理由退货规则是什么？">查退货规则</button>
+                            <h4>问知识，也可以直接办业务</h4>
+                            <p>命中单据、库存、审批这类意图时自动调工具；政策流程类问题回到知识库并标注来源。</p>
+                            <div class="prompt-grid" id="chatPrompts">
+                                <button data-prompt="查一下订单 SO20261201001 的状态">查单据状态</button>
+                                <button data-prompt="单笔退款超过 500 元要走什么审批？">查审批规则</button>
+                                <button data-prompt="退款多久能到账？">退款时效</button>
                             </div>
                         </div>
                     </div>
-                    <form class="composer" id="agentForm">
-                        <textarea id="agentInput" rows="1" placeholder="描述你的业务任务，例如：查一下单据 SO20240101001 的状态" aria-label="输入任务"></textarea>
+                    <form class="composer" id="chatForm">
+                        <input type="file" id="chatFile" accept=".txt,.md,.markdown,.pdf,.doc,.docx,.xlsx,.png,.jpg,.jpeg,.bmp,.webp" hidden>
+                        <button class="attach-btn" type="button" id="chatAttach" title="上传文档并基于它提问" aria-label="上传文档">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12.5l6.4-6.4a3 3 0 014.2 4.2l-7.6 7.6a5 5 0 01-7.1-7.1l6.6-6.6" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <textarea id="chatInput" rows="1" placeholder="例如：帮我评估 SO20261201001 能否退货 / 7 天无理由退货怎么规定的" aria-label="输入问题"></textarea>
                         <button class="send-btn gold" type="submit" aria-label="发送">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         </button>
-                        <div class="composer-meta"><span>工具调用结果会在回答上方展示</span><span class="mono" id="agentSession"></span></div>
+                        <div class="composer-meta"><span>自动分流 · Enter 发送 · Shift+Enter 换行</span><span class="mono" id="chatSession"></span></div>
                     </form>
                 </div>
             </section>
@@ -451,6 +611,6 @@
 </div>
 
 <div class="toast-host" id="toastHost" aria-live="polite"></div>
-<script src="/assets/app.js?v=20261215" defer></script>
+<script src="/assets/app.js?v=20261234" defer></script>
 </body>
 </html>

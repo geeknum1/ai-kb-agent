@@ -8,6 +8,7 @@ public record AppVO(Long id, String name, String description, String systemPromp
                     Map<String, String> promptVariables, Integer version,
                     Integer topK, Double minScore, Integer recallTopN, Boolean hybridEnabled,
                     Double semanticWeight, Double lexicalWeight, List<Long> kbIds,
+                    List<String> toolNames,
                     Integer dailyRequestLimit, Integer dailyTokenLimit,
                     String apiKey, String tenantId, Boolean status, LocalDateTime createTime) {
 }

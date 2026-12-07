@@ -5,6 +5,7 @@ import com.example.aikb.auth.AuthContext;
 import com.example.aikb.auth.AuthUser;
 import com.example.aikb.common.BizException;
 import com.example.aikb.common.Result;
+import com.example.aikb.infra.AiClient;
 import com.example.aikb.mapper.KbAppMapper;
 import com.example.aikb.model.dto.AskRequest;
 import com.example.aikb.model.dto.AskResponse;
@@ -12,8 +13,8 @@ import com.example.aikb.model.dto.OpenChatRequest;
 import com.example.aikb.model.dto.OpenChatResponse;
 import com.example.aikb.model.entity.KbApp;
 import com.example.aikb.service.AuditService;
+import com.example.aikb.service.AiQuotaService;
 import com.example.aikb.service.OpenApiRateLimiter;
-import com.example.aikb.service.RagService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +28,9 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 对外开放接口：使用应用 API Key 鉴权，按应用限流，不依赖 JWT。
  * Key 支持 X-API-Key 或 Authorization: Bearer &lt;key&gt;。
+ *
+ * <p>业务侧只做 API Key 校验、限流与审计，检索与生成委托给独立 AI 服务；
+ * 应用级调用没有"人"的身份，dept 传 null，仅能看到未受部门限制的文档。</p>
  */
 @Slf4j
 @RestController
@@ -37,9 +41,10 @@ public class OpenApiController {
     private static final String BEARER_PREFIX = "Bearer ";
 
     private final KbAppMapper kbAppMapper;
-    private final RagService ragService;
+    private final AiClient aiClient;
     private final OpenApiRateLimiter rateLimiter;
     private final AuditService auditService;
+    private final AiQuotaService quotaService;
 
     @PostMapping("/chat")
     public ResponseEntity<Result<OpenChatResponse>> chat(
@@ -63,9 +68,10 @@ public class OpenApiController {
             return ResponseEntity.status(429).body(Result.fail(e.getCode(), e.getMessage()));
         }
 
-        AuthContext.set(new AuthUser(0L, "app-" + app.getId(), app.getName(), app.getTenantId(), "USER"));
+        AuthContext.set(new AuthUser(0L, "app-" + app.getId(), app.getName(), app.getTenantId(), "USER", null));
         try {
-            AskResponse response = ragService.ask(new AskRequest(request.sessionId(),
+            quotaService.enter(AuthContext.require(), "open_api");
+            AskResponse response = aiClient.ask(new AskRequest(request.sessionId(),
                     request.question(), request.topK(), app.getId()));
             auditService.record(AuditService.OPEN_API_CHAT, "app:" + app.getId(),
                     "refused=" + response.refused() + ", degraded=" + response.degraded(), true);
