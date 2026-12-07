@@ -6,6 +6,7 @@ import com.example.aikb.model.entity.BizApprovalTask;
 import com.example.aikb.model.entity.BizCustomer;
 import com.example.aikb.model.entity.BizOrder;
 import com.example.aikb.model.entity.BizOrderItem;
+import com.example.aikb.model.entity.BizProduct;
 import com.example.aikb.model.entity.BizRule;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,7 @@ public class BusinessToolService {
     private final RuleService ruleService;
     private final AfterSaleService afterSaleService;
     private final ApprovalService approvalService;
+    private final ProductService productService;
     private final PreviewTokenService previewTokenService;
 
     // ---------------- 只读工具 ----------------
@@ -183,8 +185,57 @@ public class BusinessToolService {
                 + "。依据：" + basis + "。";
     }
 
-    // ---------------- 写操作（先预览后确认） ----------------
+    /** 库存/在售状态：给客服与运营回答「还有货吗、哪些要补货」。 */
+    public String queryInventory(String tenantId, String keyword, String status) {
+        List<BizProduct> products = productService.list(tenantId,
+                StringUtils.hasText(keyword) ? keyword : null,
+                StringUtils.hasText(status) ? status : null);
+        if (products.isEmpty()) {
+            return "没有符合条件的商品（关键词：" + (StringUtils.hasText(keyword) ? keyword : "无")
+                    + "，状态：" + (StringUtils.hasText(status) ? statusTextOfProduct(status) : "全部") + "）。";
+        }
+        long onSale = products.stream().filter(p -> "ON_SALE".equals(p.getStatus())).count();
+        long outOfStock = products.stream()
+                .filter(p -> "ON_SALE".equals(p.getStatus()) && (p.getStock() == null || p.getStock() <= 0)).count();
+        long lowStock = products.stream()
+                .filter(p -> p.getStock() != null && p.getStock() > 0 && p.getStock() <= 10).count();
+        String lines = products.stream().limit(20)
+                .map(p -> p.getSku() + " | " + p.getName() + " | " + (p.getCategory() == null ? "-" : p.getCategory())
+                        + " | ¥" + p.getPrice() + " | 库存 " + (p.getStock() == null ? 0 : p.getStock())
+                        + " | " + statusTextOfProduct(p.getStatus()))
+                .collect(Collectors.joining("\n"));
+        return "共 " + products.size() + " 个商品，在售 " + onSale + " 个，缺货 " + outOfStock
+                + " 个，低库存（≤10 件）" + lowStock + " 个。明细（SKU | 名称 | 类目 | 售价 | 库存 | 状态）：\n"
+                + lines + "\n补货口径：在售且库存为 0 计为缺货，1–10 件计为低库存；下架商品不计入缺货。";
+    }
 
+    /** 审批任务：按任务号查详情，不传任务号则看待审批池。 */
+    public String queryApprovalTask(String tenantId, String taskNo, String status) {
+        if (StringUtils.hasText(taskNo)) {
+            BizApprovalTask task = approvalService.require(tenantId, taskNo.trim().toUpperCase());
+            return "审批任务 " + task.getTaskNo() + "：类型 " + task.getBizType()
+                    + "，业务单号 " + task.getBizNo() + "，金额 ¥" + task.getAmount()
+                    + "，状态 " + statusTextOfApproval(task.getStatus())
+                    + "，原因 " + (task.getReason() == null ? "-" : task.getReason())
+                    + "，审批人 " + (task.getApprover() == null ? "-" : task.getApprover())
+                    + "，备注 " + (task.getRemark() == null ? "-" : task.getRemark())
+                    + "，创建于 " + (task.getCreateTime() == null ? "-" : task.getCreateTime().format(TS)) + "。";
+        }
+        List<BizApprovalTask> tasks = approvalService.list(tenantId, StringUtils.hasText(status) ? status : null);
+        if (tasks.isEmpty()) {
+            return "没有符合条件的审批任务（状态：" + (StringUtils.hasText(status) ? statusTextOfApproval(status) : "全部")
+                    + "）。";
+        }
+        long pending = tasks.stream().filter(t -> "PENDING".equals(t.getStatus())).count();
+        String lines = tasks.stream().limit(10)
+                .map(t -> t.getTaskNo() + " | " + t.getBizNo() + " | ¥" + t.getAmount()
+                        + " | " + statusTextOfApproval(t.getStatus()) + " | " + (t.getReason() == null ? "-" : t.getReason()))
+                .collect(Collectors.joining("\n"));
+        return "共 " + tasks.size() + " 个审批任务，其中待审批 " + pending + " 个。明细（任务号 | 业务单号 | 金额 | 状态 | 原因）：\n"
+                + lines + "\n可用任务号查询单个任务的审批人与备注。";
+    }
+
+    // ---------------- 写操作（先预览后确认） ----------------
     public String createApprovalTask(String tenantId, String operator, String bizNo, BigDecimal amount,
                                      String reason, boolean confirm, String previewToken) {
         String payload = payload(norm(bizNo),
@@ -267,6 +318,14 @@ public class BusinessToolService {
             case "PENDING" -> "待审批";
             case "APPROVED" -> "已通过";
             case "REJECTED" -> "已驳回";
+            default -> status;
+        };
+    }
+
+    public String statusTextOfProduct(String status) {
+        return switch (status == null ? "" : status) {
+            case "ON_SALE" -> "在售";
+            case "OFF_SALE" -> "已下架";
             default -> status;
         };
     }

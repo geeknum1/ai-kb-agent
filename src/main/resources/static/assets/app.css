@@ -1303,12 +1303,32 @@ button {
     font-size: 12.5px;
 }
 
+.prompt-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.prompt-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.prompt-group-label {
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(120, 108, 98, 0.75);
+}
+
 .prompt-grid {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
-    margin-top: 20px;
 }
 
 .prompt-grid button {

@@ -1414,10 +1414,31 @@
             <div class="empty-mark gold">⌘</div>
             <h4>问知识，也可以直接办业务</h4>
             <p>命中单据、库存、审批这类意图时自动调工具；政策流程类问题回到知识库并标注来源。</p>
-            <div class="prompt-grid" id="chatPrompts">
-                <button data-prompt="查一下订单 SO20261201001 的状态">查单据状态</button>
-                <button data-prompt="单笔退款超过 500 元要走什么审批？">查审批规则</button>
-                <button data-prompt="退款多久能到账？">退款时效</button>
+            <div class="prompt-groups" id="chatPrompts">
+                <div class="prompt-group">
+                    <span class="prompt-group-label">知识库 · 检索与溯源</span>
+                    <div class="prompt-grid">
+                        <button data-prompt="单笔退款超过 500 元要走什么审批？">审批阈值</button>
+                        <button data-prompt="退款多久能到账？">退款时效</button>
+                        <button data-prompt="双十二大促期间退货按什么口径处理？">大促售后口径</button>
+                    </div>
+                </div>
+                <div class="prompt-group">
+                    <span class="prompt-group-label">业务办理 · 工具编排</span>
+                    <div class="prompt-grid">
+                        <button data-prompt="查一下订单 SO20261201001 的状态">查单据</button>
+                        <button data-prompt="哪些商品缺货，需要补货？">库存预警</button>
+                        <button data-prompt="现在有哪些待审批的售后？">审批池</button>
+                        <button data-prompt="现在有哪些待办？">今日待办</button>
+                    </div>
+                </div>
+                <div class="prompt-group">
+                    <span class="prompt-group-label">闲聊与多轮指代</span>
+                    <div class="prompt-grid">
+                        <button data-prompt="你好，你能做什么？">能力介绍</button>
+                        <button data-prompt="这一单能退吗？">指代上一单</button>
+                    </div>
+                </div>
             </div>
         </div>`;
 
@@ -2221,6 +2242,8 @@
         { name: 'queryPendingTasks', label: '查待办' },
         { name: 'queryCustomerProfile', label: '查客户' },
         { name: 'queryRule', label: '查业务规则' },
+        { name: 'queryInventory', label: '查库存' },
+        { name: 'queryApprovalTask', label: '查审批' },
         { name: 'searchKnowledge', label: '查知识库' },
         { name: 'evaluateReturn', label: '退货评估' },
         { name: 'createApprovalTask', label: '创建审批任务', write: true },

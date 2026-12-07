@@ -92,6 +92,10 @@ public class InternalToolController {
                 case "queryOrders" -> tools.queryOrders(tenantId, str(args.get("status"), null),
                         str(args.get("keyword"), null), integer(args.get("limit")));
                 case "queryPendingTasks" -> tools.queryPendingTasks(tenantId);
+                case "queryInventory" -> tools.queryInventory(tenantId,
+                        str(args.get("keyword"), null), str(args.get("status"), null));
+                case "queryApprovalTask" -> tools.queryApprovalTask(tenantId,
+                        str(args.get("taskNo"), null), str(args.get("status"), null));
                 case "evaluateReturn" -> tools.evaluateReturn(tenantId, required(args, "orderNo"),
                         str(args.get("reason"), null), str(args.get("items"), null));
                 case "createApprovalTask" -> tools.createApprovalTask(tenantId, operator,
