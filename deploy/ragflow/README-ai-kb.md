@@ -97,7 +97,7 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml `
 
 应用侧关键环境变量（`docker-compose.ragflow.yml`）：
 `VECTOR_STORE=ragflow`、`RAGFLOW_BASE_URL=http://ragflow-cpu:9380`、
-`RAGFLOW_EMBEDDING_MODEL=BAAI/bge-m3@Builtin`、`RAGFLOW_SIMILARITY_THRESHOLD=0.15`、
+`RAGFLOW_EMBEDDING_MODEL=BAAI/bge-m3@Builtin`、`RAGFLOW_SIMILARITY_THRESHOLD=0.30`、
 `RAGFLOW_VECTOR_WEIGHT=0.6`。pgvector 被移到 `legacy-pgvector` profile，默认不启动。
 
 ## 5. v1.0.0 与旧版 API 的差异（改客户端时踩过的坑）
