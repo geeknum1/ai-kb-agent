@@ -2032,6 +2032,19 @@
         return strip;
     }
 
+    /** 来源片段来自切片原文，可能带 Markdown 表格的 HTML，先转成纯文本再展示。 */
+    function plainSnippet(text, limit) {
+        const raw = String(text || '')
+            .replace(/<[^>]*>/g, ' ')
+            .replace(/&nbsp;/gi, ' ')
+            .replace(/&lt;/gi, '<')
+            .replace(/&gt;/gi, '>')
+            .replace(/&amp;/gi, '&')
+            .replace(/\s+/g, ' ')
+            .trim();
+        return raw.length > limit ? raw.slice(0, limit) + '…' : raw;
+    }
+
     function renderSources(list) {
         const sources = document.createElement('div');
         sources.className = 'sources';
@@ -2043,7 +2056,7 @@
                     <b>[${index + 1}] ${escapeHtml(source.fileName || '未知文档')}${source.sectionTitle ? ' · ' + escapeHtml(source.sectionTitle) : ''}</b>
                     <span class="source-score">${Number(source.score || 0).toFixed(2)}</span>
                 </div>
-                <div class="source-snippet">${escapeHtml(source.snippet || '')}</div>`;
+                <div class="source-snippet">${escapeHtml(plainSnippet(source.snippet, 180))}</div>`;
             sources.append(item);
         });
         return sources;
