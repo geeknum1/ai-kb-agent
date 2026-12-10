@@ -48,6 +48,7 @@
         chatSession: sessionId('kb'),
         chatMode: 'kb',
         chatSessions: { kb: '', agent: '' },
+        chatParsing: null,
         uploadQueue: [],
         uploading: false,
         polling: null,
@@ -1350,44 +1351,97 @@
         bindChatAttach();
     }
 
-    /* 附件：复用知识库入库接口，上传成功后在输入框里带出提问语境 */
+    /* 附件：复用知识库入库接口。上传后必须等解析完成（READY）才提问，否则检索不到内容。 */
     function bindChatAttach() {
         const button = $('#chatAttach');
         const picker = $('#chatFile');
         if (!button || !picker) { return; }
         button.addEventListener('click', () => picker.click());
-        picker.addEventListener('change', async () => {
+        picker.addEventListener('change', () => {
             const file = picker.files && picker.files[0];
             picker.value = '';
-            if (!file) { return; }
-            if (!UPLOAD_ALLOWED.test(file.name)) {
-                toast('不支持的文件类型：' + file.name, 'error');
-                return;
-            }
-            if (file.size > UPLOAD_MAX_SIZE) {
-                toast('文件超过 20MB，请拆分后再试', 'error');
-                return;
-            }
-            button.disabled = true;
-            try {
-                const kbId = await ensureChatKb();
-                const form = new FormData();
-                form.append('file', file);
-                if (kbId) { form.append('kbId', String(kbId)); }
-                await api('/api/doc/upload', { method: 'POST', body: form });
+            uploadChatFile(file);
+        });
+        setAttachStatus('');
+    }
+
+    function setAttachStatus(text, kind) {
+        const host = $('#chatAttachStatus');
+        if (!host) { return; }
+        host.textContent = text || '';
+        host.className = 'attach-status' + (text ? '' : ' hidden') + (kind ? ' ' + kind : '');
+    }
+
+    async function uploadChatFile(file) {
+        if (!file) { return; }
+        if (!UPLOAD_ALLOWED.test(file.name)) {
+            toast('不支持的文件类型：' + file.name, 'error');
+            return;
+        }
+        if (file.size > UPLOAD_MAX_SIZE) {
+            toast('文件超过 20MB，请拆分后再试', 'error');
+            return;
+        }
+        const button = $('#chatAttach');
+        if (button) { button.disabled = true; }
+        setAttachStatus(`《${file.name}》上传中…`);
+        try {
+            const kbId = await ensureChatKb();
+            const form = new FormData();
+            form.append('file', file);
+            if (kbId) { form.append('kbId', String(kbId)); }
+            const doc = await api('/api/doc/upload', { method: 'POST', body: form });
+            const docId = doc && doc.id;
+            state.chatParsing = { name: file.name, kbId, docId, ready: false };
+            setAttachStatus(`《${file.name}》解析中，完成后才能检索…`);
+            const status = await waitChatDocReady(kbId, docId, file.name);
+            if (status === 'READY') {
+                state.chatParsing = null;
+                setAttachStatus(`《${file.name}》已入库，可直接提问`, 'ok');
                 const input = $('#chatInput');
                 if (input) {
-                    input.value = `已上传《${file.name}》，请基于这份文档回答：`;
+                    input.value = `请基于《${file.name}》回答：`;
                     autoGrow(input);
                     input.focus();
                 }
-                toast('已上传并进入解析队列：' + file.name, 'ok');
-            } catch (error) {
-                toast('上传失败：' + error.message, 'error');
-            } finally {
-                button.disabled = false;
+                toast('解析完成，已入库：' + file.name, 'ok');
+            } else if (status === 'FAILED') {
+                state.chatParsing = null;
+                setAttachStatus(`《${file.name}》解析失败，请检查文件后重传`, 'error');
+                toast('解析失败：' + file.name, 'error');
+            } else {
+                state.chatParsing = null;
+                setAttachStatus(`《${file.name}》仍在解析，稍后可在知识库查看进度`, 'error');
+                toast('解析超时，请到知识库页确认解析状态后再提问', 'error');
             }
-        });
+        } catch (error) {
+            state.chatParsing = null;
+            setAttachStatus('', '');
+            toast('上传失败：' + error.message, 'error');
+        } finally {
+            if (button) { button.disabled = false; }
+        }
+    }
+
+    /** 轮询文档状态直到 READY / FAILED，最长 90 秒。 */
+    async function waitChatDocReady(kbId, docId, fileName) {
+        const query = kbId ? `?kbId=${encodeURIComponent(kbId)}` : '';
+        for (let i = 0; i < 45; i++) {
+            if (i > 0) { await new Promise(resolve => setTimeout(resolve, 2000)); }
+            let docs = [];
+            try {
+                docs = await api('/api/doc/list' + query) || [];
+            } catch (ignored) {
+                continue;
+            }
+            const hit = docs.find(doc => (docId && doc.id === docId) || doc.fileName === fileName);
+            if (!hit) { continue; }
+            if (hit.status === 'READY') { return 'READY'; }
+            if (hit.status === 'FAILED') { return 'FAILED'; }
+            const chunkHint = hit.chunkCount ? `（已切 ${hit.chunkCount} 块）` : '';
+            setAttachStatus(`《${fileName}》解析中…${chunkHint}`);
+        }
+        return 'TIMEOUT';
     }
 
     /** 聊天侧上传需要一个归属知识库：优先当前选中，其次第一个可用知识库。 */
@@ -1796,6 +1850,10 @@
         if (agentHost) { agentHost.classList.toggle('hidden', next !== 'agent'); }
         const hint = $('#intentHint');
         if (hint) { hint.textContent = CHAT_MODE_HINT[next]; }
+        // 业务办理默认不展示上传入口：文档只在业务真需要（知识缺失/用户主动要补资料）时出现
+        const attach = $('#chatAttach');
+        if (attach) { attach.classList.toggle('hidden', next === 'agent'); }
+        if (next === 'agent') { setAttachStatus(''); }
         sessionLabel();
         const input = $('#chatInput');
         if (input) {
@@ -1812,6 +1870,11 @@
         const input = $('#chatInput');
         const question = input.value.trim();
         if (!question) { return; }
+        if (state.chatParsing && !state.chatParsing.ready
+            && /文档|附件|资料|上传|这份|该份/.test(question)) {
+            toast(`《${state.chatParsing.name}》还在解析，等入库后再问才能检索到内容`, 'error');
+            return;
+        }
 
         state.chatting.chat = true;
         const sendBtn = $('#chatForm .send-btn');
@@ -1865,7 +1928,7 @@
                     }
                     mergeMetaBlocks(shell, data);
                     updateAssistantMeta(shell, data);
-                    renderOptions(shell, data.options, mode);
+                    renderOptions(shell, data.options, mode, needsDocUpload(data, mode, shell.raw));
                 } else if (event === 'error') {
                     serverError = data.message || '请求失败';
                 }
@@ -2095,7 +2158,18 @@
     /** 业务办理没拿到建议时给三条通用下一步，保证按钮区不空。 */
     const AGENT_FALLBACK_OPTIONS = ['查今日待办', '查库存预警', '查待审批售后'];
 
-    function renderOptions(shell, options, mode) {
+    /** 只有业务确实缺资料（检索过但没命中、或回答里明说没找到）才把上传入口推给用户。 */
+    function needsDocUpload(data, mode, answerText) {
+        if ((mode || state.chatMode) !== 'agent') { return false; }
+        const sources = Array.isArray(data && data.sources) ? data.sources : [];
+        if (sources.length) { return false; }
+        const calls = Array.isArray(data && data.toolCalls) ? data.toolCalls : [];
+        const searched = calls.some(call => (call.toolName || call.name || '') === 'searchKnowledge');
+        const text = answerText || (data && data.answer) || '';
+        return searched || /未找到|没有找到|查不到|未检索到|暂无相关|没有相关/.test(text);
+    }
+
+    function renderOptions(shell, options, mode, needsUpload) {
         if (!shell) { return; }
         const isAgent = (mode || state.chatMode) === 'agent';
         let items = Array.isArray(options) ? options.filter(text => text && String(text).trim()) : [];
@@ -2133,6 +2207,17 @@
             input.focus();
         });
         box.append(other);
+        if (needsUpload) {
+            const upload = document.createElement('button');
+            upload.type = 'button';
+            upload.className = 'opt-chip upload';
+            upload.textContent = '上传文档补充资料';
+            upload.addEventListener('click', () => {
+                const picker = $('#chatFile');
+                if (picker) { picker.click(); }
+            });
+            box.append(upload);
+        }
         shell.body.insertBefore(box, shell.meta);
         shell.opts = box;
     }
@@ -2220,7 +2305,8 @@
         host.append(wrapper);
         host.scrollTop = host.scrollHeight;
         if ((data.mode || state.chatMode) === 'agent' || (Array.isArray(data.options) && data.options.length)) {
-            renderOptions({ body, meta }, data.options, data.mode || state.chatMode);
+            renderOptions({ body, meta }, data.options, data.mode || state.chatMode,
+                needsDocUpload(data, data.mode || state.chatMode, data.answer));
         }
     }
 

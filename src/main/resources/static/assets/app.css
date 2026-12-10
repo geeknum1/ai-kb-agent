@@ -4039,6 +4039,24 @@ button {
     opacity: 0.45;
 }
 
+/* 业务办理模式默认隐藏上传入口，只在缺资料时用胶囊按钮按需唤起 */
+.attach-btn.hidden {
+    display: none;
+}
+
+.attach-status {
+    color: var(--muted);
+    font-size: 11.5px;
+}
+
+.attach-status.ok {
+    color: var(--mint);
+}
+
+.attach-status.error {
+    color: #b4573a;
+}
+
 .attach-btn svg {
     width: 18px;
     height: 18px;
@@ -4081,4 +4099,9 @@ button {
 .opt-chip.other {
     border-style: dashed;
     color: var(--muted);
+}
+
+.opt-chip.upload {
+    border-color: rgba(158, 59, 34, 0.4);
+    color: var(--mint);
 }
