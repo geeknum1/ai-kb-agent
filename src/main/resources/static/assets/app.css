@@ -4049,8 +4049,16 @@ button {
 .opts {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
     margin-top: 10px;
+}
+
+.opts-label {
+    flex: 1 1 100%;
+    font-size: 11px;
+    letter-spacing: .06em;
+    color: var(--faint);
 }
 
 .opt-chip {

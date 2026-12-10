@@ -1714,6 +1714,14 @@
             return;
         }
         messages.forEach(message => renderHistoryMessage(host, message));
+        if (state.chatMode === 'agent') {
+            // 历史消息只存正文，没有随消息落库的 options：给最后一条回答挂一组通用下一步
+            const assistants = host.querySelectorAll('.msg.assistant');
+            const last = assistants[assistants.length - 1];
+            const body = last && last.querySelector('.msg-body');
+            const meta = body && body.querySelector('.msg-meta');
+            if (body && meta) { renderOptions({ body, meta }, [], 'agent'); }
+        }
         host.scrollTop = host.scrollHeight;
         // 把历史回填给 AI 侧记忆，保证「打开旧会话继续问」时模型还接得上
         api('/api/chat/sessions/' + encodeURIComponent(sessionId) + '/resume', { method: 'POST' })
@@ -1812,6 +1820,7 @@
         autoGrow(input);
 
         const host = chatHost();
+        const mode = state.chatMode;
         clearEmptyState(host);
         appendUserMessage(host, question);
         const typing = appendTyping(host);
@@ -1825,7 +1834,7 @@
             sessionId: state.chatSession,
             message: outgoing,
             appId,
-            mode: state.chatMode
+            mode: mode
         };
 
         let shell = null;
@@ -1856,7 +1865,7 @@
                     }
                     mergeMetaBlocks(shell, data);
                     updateAssistantMeta(shell, data);
-                    renderOptions(shell, data.options);
+                    renderOptions(shell, data.options, mode);
                 } else if (event === 'error') {
                     serverError = data.message || '请求失败';
                 }
@@ -2083,12 +2092,22 @@
      * 决策选项：模型在回答末尾用 [[选项]] 标注，服务端摘成 options。
      * 前端渲染成胶囊按钮，最后固定补一个「其它」让用户自己组织语言。
      */
-    function renderOptions(shell, options) {
-        if (!shell || !Array.isArray(options) || !options.length) { return; }
+    /** 业务办理没拿到建议时给三条通用下一步，保证按钮区不空。 */
+    const AGENT_FALLBACK_OPTIONS = ['查今日待办', '查库存预警', '查待审批售后'];
+
+    function renderOptions(shell, options, mode) {
+        if (!shell) { return; }
+        const isAgent = (mode || state.chatMode) === 'agent';
+        let items = Array.isArray(options) ? options.filter(text => text && String(text).trim()) : [];
+        if (!items.length) {
+            if (!isAgent) { return; }
+            items = AGENT_FALLBACK_OPTIONS.slice();
+        }
         if (shell.opts) { shell.opts.remove(); }
         const box = document.createElement('div');
         box.className = 'opts';
-        options.forEach(text => {
+        box.innerHTML = '<span class="opts-label">下一步建议</span>';
+        items.forEach(text => {
             const chip = document.createElement('button');
             chip.type = 'button';
             chip.className = 'opt-chip';
@@ -2200,8 +2219,8 @@
         wrapper.append(body);
         host.append(wrapper);
         host.scrollTop = host.scrollHeight;
-        if (Array.isArray(data.options) && data.options.length) {
-            renderOptions({ body, meta }, data.options);
+        if ((data.mode || state.chatMode) === 'agent' || (Array.isArray(data.options) && data.options.length)) {
+            renderOptions({ body, meta }, data.options, data.mode || state.chatMode);
         }
     }
 
