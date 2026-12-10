@@ -45,8 +45,9 @@
         page: 'overview',
         docs: [],
         stats: null,
-        chatSession: sessionId(),
-        chatMode: 'auto',
+        chatSession: sessionId('kb'),
+        chatMode: 'kb',
+        chatSessions: { kb: '', agent: '' },
         uploadQueue: [],
         uploading: false,
         polling: null,
@@ -145,7 +146,10 @@
         state.authUser = user;
         state.user = user.username;
         state.tenant = user.tenantId;
-        state.chatSession = loadChatSession(user.username);
+        state.chatMode = 'kb';
+        state.chatSessions.kb = loadChatSession(user.username, 'kb');
+        state.chatSessions.agent = loadChatSession(user.username, 'agent');
+        state.chatSession = state.chatSessions.kb;
         persistChatSession();
         $('#loginGate').classList.add('hidden');
         renderContext();
@@ -157,6 +161,7 @@
             if (element) { element.classList.toggle('hidden', user.role !== 'ADMIN'); }
         });
         $('#chatSession').textContent = 'SESSION ' + shortId(state.chatSession);
+        setChatMode('kb', { silent: true });
         if (!uiBound) {
             bindNavigation();
             bindCommon();
@@ -188,9 +193,10 @@
         localStorage.removeItem(TOKEN_KEY);
     }
 
-    function sessionId() {
-        return (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random())
+    function sessionId(mode) {
+        const raw = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random())
             .replace(/-/g, '').slice(0, 16);
+        return (mode ? mode + '-' : '') + raw;
     }
 
     function shortId(id) {
@@ -976,7 +982,7 @@
         if (testBtn) {
             testBtn.addEventListener('click', async () => {
                 closeModal();
-                setChatMode('auto');
+                setChatMode('kb');
                 navigate('chat');
                 try {
                     if (!state.apps.length) { await loadChatApps(); }
@@ -1397,34 +1403,54 @@
         return first.id;
     }
 
+    let chatPromptBound = false;
+    /** 用事件委托，空状态重绘后示例按钮仍然只触发一次。 */
     function bindChatPrompts() {
-        const input = $('#chatInput');
-        $$('#chatPrompts button').forEach(button => {
-            button.addEventListener('click', () => {
-                if (!input) { return; }
-                input.value = button.dataset.prompt || '';
-                autoGrow(input);
-                sendMessage();
-            });
+        if (chatPromptBound) { return; }
+        chatPromptBound = true;
+        document.addEventListener('click', event => {
+            const button = event.target.closest('#chatPromptsKb button, #chatPromptsAgent button');
+            if (!button) { return; }
+            const input = $('#chatInput');
+            if (!input) { return; }
+            input.value = button.dataset.prompt || '';
+            autoGrow(input);
+            sendMessage();
         });
     }
 
-    const CHAT_EMPTY_HTML = `
+    const CHAT_EMPTY_KB_HTML = `
         <div class="empty-state">
             <div class="empty-mark gold">⌘</div>
-            <h4>问知识，也可以直接办业务</h4>
-            <p>命中单据、库存、审批这类意图时自动调工具；政策流程类问题回到知识库并标注来源。</p>
-            <div class="prompt-groups" id="chatPrompts">
+            <h4>知识库问答</h4>
+            <p>只依据已入库的资料回答，答案带来源标注；资料里没有的会直接说没找到。</p>
+            <div class="prompt-groups" id="chatPromptsKb">
                 <div class="prompt-group">
-                    <span class="prompt-group-label">知识库 · 检索与溯源</span>
+                    <span class="prompt-group-label">制度与流程</span>
                     <div class="prompt-grid">
                         <button data-prompt="单笔退款超过 500 元要走什么审批？">审批阈值</button>
                         <button data-prompt="退款多久能到账？">退款时效</button>
-                        <button data-prompt="双十二大促期间退货按什么口径处理？">大促售后口径</button>
+                        <button data-prompt="一线城市出差住宿每晚最多报销多少？">差旅住宿标准</button>
                     </div>
                 </div>
                 <div class="prompt-group">
-                    <span class="prompt-group-label">业务办理 · 工具编排</span>
+                    <span class="prompt-group-label">合规与运营</span>
+                    <div class="prompt-grid">
+                        <button data-prompt="客户手机号可以直接发给快递公司吗？">数据合规</button>
+                        <button data-prompt="双十二大促期间退货按什么口径处理？">大促售后口径</button>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+
+    const CHAT_EMPTY_AGENT_HTML = `
+        <div class="empty-state">
+            <div class="empty-mark gold">⌘</div>
+            <h4>业务办理</h4>
+            <p>直接查单据、库存、客户与审批，写操作会先给预览，确认后才执行。</p>
+            <div class="prompt-groups" id="chatPromptsAgent">
+                <div class="prompt-group">
+                    <span class="prompt-group-label">查询</span>
                     <div class="prompt-grid">
                         <button data-prompt="查一下订单 SO20261201001 的状态">查单据</button>
                         <button data-prompt="哪些商品缺货，需要补货？">库存预警</button>
@@ -1433,50 +1459,99 @@
                     </div>
                 </div>
                 <div class="prompt-group">
-                    <span class="prompt-group-label">闲聊与多轮指代</span>
+                    <span class="prompt-group-label">办理</span>
                     <div class="prompt-grid">
-                        <button data-prompt="你好，你能做什么？">能力介绍</button>
-                        <button data-prompt="这一单能退吗？">指代上一单</button>
+                        <button data-prompt="帮我评估 SO20261204006 能不能退货">退货评估</button>
+                        <button data-prompt="查一下客户李娜的档案">客户档案</button>
                     </div>
                 </div>
             </div>
         </div>`;
 
-    const CHAT_SESSION_PREFIX = 'kb-chat-session:';
+    function emptyStateHtml(mode) {
+        return mode === 'agent' ? CHAT_EMPTY_AGENT_HTML : CHAT_EMPTY_KB_HTML;
+    }
 
-    function loadChatSession(user) {
+    const CHAT_SESSION_PREFIX = 'kb-chat-session:';
+    const CHAT_MODE_LABEL = { kb: '知识库', agent: '业务办理' };
+
+    /** 会话 id 前缀标识所属窗口；老会话没有前缀，归知识库。 */
+    function sessionMode(id) {
+        return id && String(id).startsWith('agent-') ? 'agent' : 'kb';
+    }
+
+    /** 两个模式各存一份会话 id：知识库与业务办理不共用上下文。 */
+    function loadChatSession(user, mode) {
+        const name = user || 'anonymous';
         try {
-            const saved = localStorage.getItem(CHAT_SESSION_PREFIX + (user || 'anonymous'));
+            const saved = localStorage.getItem(CHAT_SESSION_PREFIX + name + ':' + mode);
             if (saved) { return saved; }
+            // 兼容旧版单会话：老 id 归到知识库窗口，避免升级后知识库历史看起来丢了
+            if (mode === 'kb') {
+                const legacy = localStorage.getItem(CHAT_SESSION_PREFIX + name);
+                if (legacy) { return legacy; }
+            }
         } catch (ignored) { /* 隐私模式禁用 localStorage 时退回内存会话 */ }
-        return sessionId();
+        return sessionId(mode);
     }
 
     function persistChatSession() {
         try {
-            localStorage.setItem(CHAT_SESSION_PREFIX + (state.user || 'anonymous'), state.chatSession);
+            const name = state.user || 'anonymous';
+            Object.keys(CHAT_MODE_LABEL).forEach(mode => {
+                const id = state.chatSessions[mode];
+                if (id) { localStorage.setItem(CHAT_SESSION_PREFIX + name + ':' + mode, id); }
+            });
         } catch (ignored) { /* 存不了就只在本次页面内有效 */ }
     }
 
-    function resetChat() {
-        const previous = state.chatSession;
-        state.chatSession = sessionId();
-        persistChatSession();
+    function chatHost(mode) {
+        return $((mode || state.chatMode) === 'agent' ? '#chatMessagesAgent' : '#chatMessagesKb');
+    }
+
+    function sessionLabel() {
         const label = $('#chatSession');
         if (label) { label.textContent = 'SESSION ' + shortId(state.chatSession); }
-        const host = $('#chatMessages');
+    }
+
+    function resetChat() {
+        const mode = state.chatMode;
+        const previous = state.chatSession;
+        state.chatSessions[mode] = sessionId(mode);
+        state.chatSession = state.chatSessions[mode];
+        persistChatSession();
+        sessionLabel();
+        const host = chatHost(mode);
         if (host) {
-            host.innerHTML = CHAT_EMPTY_HTML;
+            host.innerHTML = emptyStateHtml(mode);
             bindChatPrompts();
         }
-        toast('已开启新会话，历史上下文不再引用', 'ok');
-        // 前端换 id 只断开引用，服务端旧键要显式清掉，否则三份记忆会占到 TTL 到期
+        toast(`已开启新的${CHAT_MODE_LABEL[mode]}会话，历史上下文不再引用`, 'ok');
+        // 前端换 id 只断开引用，服务端旧键要显式清掉，否则记忆会占到 TTL 到期
         if (previous) {
             api('/api/chat/unified/session/reset', {
                 method: 'POST',
                 body: { sessionId: previous }
             }).catch(() => { /* 清理失败不影响新会话，旧键会按 7 天 TTL 自然过期 */ });
         }
+    }
+
+    /** 清空全部会话后两个窗口都要回到各自的初始态。 */
+    function resetAllChats() {
+        Object.keys(CHAT_MODE_LABEL).forEach(mode => {
+            const previous = state.chatSessions[mode];
+            state.chatSessions[mode] = sessionId(mode);
+            if (previous) {
+                api('/api/chat/unified/session/reset', { method: 'POST', body: { sessionId: previous } })
+                    .catch(() => { /* 同上，失败交给 TTL */ });
+            }
+            const host = chatHost(mode);
+            if (host) { host.innerHTML = emptyStateHtml(mode); }
+        });
+        state.chatSession = state.chatSessions[state.chatMode];
+        persistChatSession();
+        sessionLabel();
+        bindChatPrompts();
     }
 
     /* ---------------- 会话历史（MySQL 持久化，可回看/续聊） ---------------- */
@@ -1520,7 +1595,7 @@
         const rows = sessions.length ? sessions.map(item => `
             <div class="history-row${item.sessionId === current ? ' current' : ''}">
                 <div class="history-main">
-                    <b>${escapeHtml(item.title || '未命名会话')}${item.sessionId === current ? '<span class="history-tag">当前</span>' : ''}</b>
+                    <b>${escapeHtml(item.title || '未命名会话')}<span class="history-tag">${CHAT_MODE_LABEL[sessionMode(item.sessionId)]}</span>${item.sessionId === current ? '<span class="history-tag">当前</span>' : ''}</b>
                     <small>${formatTime(item.updateTime)} · ${formatNumber(item.messageCount)} 条消息</small>
                     <p>${escapeHtml(item.lastMessage || '')}</p>
                 </div>
@@ -1560,15 +1635,15 @@
         $$('#modalBody [data-action]').forEach(button => {
             button.addEventListener('click', async () => {
                 const action = button.dataset.action;
-                const sessionId = button.dataset.session;
-                if (action === 'open') { openChatSession(sessionId); return; }
+                const targetSession = button.dataset.session;
+                if (action === 'open') { openChatSession(targetSession); return; }
                 if (action === 'clear-all') {
                     const confirmed = await confirmDialog('清空全部会话',
                         '将删除你的全部会话记录与消息，删除后无法恢复，确定继续？');
                     if (!confirmed) { return; }
                     try {
                         const result = await api('/api/chat/sessions', { method: 'DELETE' });
-                        resetChat();
+                        resetAllChats();
                         toast(`已清空 ${formatNumber((result && result.sessions) || 0)} 个会话`, 'ok');
                         renderChatHistoryList('');
                     } catch (error) {
@@ -1580,7 +1655,7 @@
                     const title = window.prompt('会话标题', button.dataset.title || '');
                     if (!title || !title.trim()) { return; }
                     try {
-                        await api('/api/chat/sessions/' + encodeURIComponent(sessionId), {
+                        await api('/api/chat/sessions/' + encodeURIComponent(targetSession), {
                             method: 'PUT',
                             body: { title: title.trim() }
                         });
@@ -1595,8 +1670,16 @@
                     const confirmed = await confirmDialog('删除会话', '删除后会话记录与消息都会移除，确定删除？');
                     if (!confirmed) { return; }
                     try {
-                        await api('/api/chat/sessions/' + encodeURIComponent(sessionId), { method: 'DELETE' });
-                        if (sessionId === state.chatSession) { resetChat(); }
+                        await api('/api/chat/sessions/' + encodeURIComponent(targetSession), { method: 'DELETE' });
+                        const deletedMode = sessionMode(targetSession);
+                        if (state.chatSessions[deletedMode] === targetSession) {
+                            if (state.chatMode === deletedMode) {
+                                resetChat();
+                            } else {
+                                state.chatSessions[deletedMode] = sessionId(deletedMode);
+                                persistChatSession();
+                            }
+                        }
                         toast('会话已删除');
                         renderChatHistoryList($('#historyKeyword').value.trim());
                     } catch (error) {
@@ -1617,14 +1700,15 @@
         }
         closeModal();
         navigate('chat');
+        setChatMode(sessionMode(sessionId));
+        state.chatSessions[state.chatMode] = sessionId;
         state.chatSession = sessionId;
         persistChatSession();
-        const label = $('#chatSession');
-        if (label) { label.textContent = 'SESSION ' + shortId(sessionId); }
-        const host = $('#chatMessages');
+        sessionLabel();
+        const host = chatHost();
         host.innerHTML = '';
         if (!messages.length) {
-            host.innerHTML = CHAT_EMPTY_HTML;
+            host.innerHTML = emptyStateHtml(state.chatMode);
             bindChatPrompts();
             host.append(emptyHintNode('这条会话没有可回放的消息。'));
             return;
@@ -1679,18 +1763,40 @@
     }
 
     const CHAT_MODE_HINT = {
-        auto: '自动判断：闲聊直接答、制度类查知识库、单据类调业务接口',
-        kb: '强制查知识库：只依据私有资料回答，并标注来源',
-        agent: '强制业务办理：调用单据、规则与审批工具后汇总'
+        kb: '知识库：只依据私有资料回答，并标注来源',
+        agent: '业务办理：调用单据、规则与审批工具后汇总'
     };
 
+    /** 只允许知识库 / 业务办理两种模式，切换时各用各的会话与消息面板。 */
     function setChatMode(mode) {
-        state.chatMode = ['auto', 'kb', 'agent'].includes(mode) ? mode : 'auto';
+        const next = mode === 'agent' ? 'agent' : 'kb';
+        if (state.chatting.chat && next !== state.chatMode) {
+            toast('正在回答，请等当前回答结束后再切换模式', 'error');
+            return;
+        }
+        state.chatSessions[state.chatMode] = state.chatSession;
+        state.chatMode = next;
+        state.chatSession = state.chatSessions[next] || sessionId(next);
+        state.chatSessions[next] = state.chatSession;
+        persistChatSession();
         $$('#chatModes button').forEach(button => {
-            button.classList.toggle('active', button.dataset.mode === state.chatMode);
+            button.classList.toggle('active', button.dataset.mode === next);
         });
+        const kbHost = $('#chatMessagesKb');
+        const agentHost = $('#chatMessagesAgent');
+        if (kbHost) { kbHost.classList.toggle('hidden', next !== 'kb'); }
+        if (agentHost) { agentHost.classList.toggle('hidden', next !== 'agent'); }
         const hint = $('#intentHint');
-        if (hint) { hint.textContent = CHAT_MODE_HINT[state.chatMode]; }
+        if (hint) { hint.textContent = CHAT_MODE_HINT[next]; }
+        sessionLabel();
+        const input = $('#chatInput');
+        if (input) {
+            input.placeholder = next === 'agent'
+                ? '例如：查一下订单 SO20261201001 的状态 / 现在有哪些待办'
+                : '例如：7 天无理由退货怎么规定的 / 一线城市住宿标准';
+        }
+        const host = chatHost(next);
+        if (host) { host.scrollTop = host.scrollHeight; }
     }
 
     async function sendMessage() {
@@ -1705,7 +1811,7 @@
         input.value = '';
         autoGrow(input);
 
-        const host = $('#chatMessages');
+        const host = chatHost();
         clearEmptyState(host);
         appendUserMessage(host, question);
         const typing = appendTyping(host);
@@ -2204,8 +2310,8 @@
                 <button class="strip-item" data-goto="chat" data-chat-mode="kb">
                     <span>知识问答</span><b>RAG</b><small>带来源的答案</small>
                 </button>
-                <button class="strip-item" data-goto="chat" data-chat-mode="auto">
-                    <span>智能问答</span><b>RAG+工具</b><small>一句话自动分流</small>
+                <button class="strip-item" data-goto="chat" data-chat-mode="agent">
+                    <span>业务办理</span><b>Tools</b><small>查单据·库存·审批</small>
                 </button>`;
             $$('#knowledgeStrip [data-goto]').forEach(button => {
                 button.addEventListener('click', () => {
@@ -3331,7 +3437,7 @@
     function handoffToAgent(orderNo, prompt) {
         if (!orderNo) { toast('没有可带入的单据号', 'error'); return; }
         state.commerce.agentOrder = orderNo;
-        setChatMode('auto');
+        setChatMode('agent');
         navigate('chat');
         renderAgentContext();
         const input = $('#chatInput');
@@ -3351,7 +3457,7 @@
     async function askAgent(question) {
         const text = (question || '').trim();
         if (!text) { toast('先输入要问的问题', 'error'); return; }
-        setChatMode('auto');
+        setChatMode('agent');
         navigate('chat');
         const input = $('#chatInput');
         input.value = text;

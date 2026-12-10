@@ -3848,9 +3848,12 @@ button {
 }
 .mode-switch button[data-mode="agent"].active { color: #9a5f21; }
 .intent-hint {
+    flex: 1 1 220px;
+    min-width: 0;
     font-size: 12px;
     color: var(--faint);
     line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
 .route-chip {
@@ -3905,9 +3908,14 @@ button {
     .route-chip .route-reason { max-width: 18ch; }
     .mode-switch button { padding: 6px 9px; }
 }
-.intent-new { margin-left: auto; font-size: 12px; }
-#chatHistory { margin-left: auto; }
-#chatNewSession { margin-left: 14px; }
+.intent-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-left: auto;
+}
+.intent-new { font-size: 12px; }
+#chatHistory, #chatNewSession { margin-left: 0; }
 
 /* 会话历史弹窗 */
 .history-search {

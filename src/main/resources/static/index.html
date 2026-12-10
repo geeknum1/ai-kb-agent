@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Mucha">
-    <link rel="stylesheet" href="/assets/app.css?v=20261236">
+    <link rel="stylesheet" href="/assets/app.css?v=20261239">
 </head>
 <body>
 <div class="aurora" aria-hidden="true">
@@ -471,22 +471,23 @@
                     <div class="chat-head">
                         <div>
                             <h3>智能问答</h3>
-                            <p>一句提问自动判断：闲聊、知识库还是业务办理</p>
+                            <p>两个独立窗口：知识库负责制度与资料问答，业务办理负责单据与工具操作</p>
                         </div>
                         <div class="chat-badges">
                             <select id="chatApp" class="chat-app-select" aria-label="应用配置"></select>
                         </div>
                     </div>
                     <div class="intent-bar">
-                        <span class="intent-label">意图</span>
-                        <div class="mode-switch" id="chatModes" role="group" aria-label="问答意图">
-                            <button type="button" data-mode="auto" class="active">自动</button>
-                            <button type="button" data-mode="kb">知识库</button>
+                        <span class="intent-label">模式</span>
+                        <div class="mode-switch" id="chatModes" role="group" aria-label="问答模式">
+                            <button type="button" data-mode="kb" class="active">知识库</button>
                             <button type="button" data-mode="agent">业务办理</button>
                         </div>
-                        <span class="intent-hint" id="intentHint">自动判断：闲聊直接答、制度类查知识库、单据类调业务接口</span>
-                        <button class="link-btn intent-new" type="button" id="chatHistory">历史</button>
-                        <button class="link-btn intent-new" type="button" id="chatNewSession">新会话</button>
+                        <span class="intent-hint" id="intentHint">知识库：只依据私有资料回答，并标注来源</span>
+                        <div class="intent-actions">
+                            <button class="link-btn" type="button" id="chatHistory">历史</button>
+                            <button class="link-btn" type="button" id="chatNewSession">新会话</button>
+                        </div>
                     </div>
                     <div class="biz-context hidden" id="agentContext">
                         <span class="biz-context-label">当前单据</span>
@@ -496,15 +497,52 @@
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke-width="1.8" stroke-linecap="round"/></svg>
                         </button>
                     </div>
-                    <div class="messages" id="chatMessages">
+                    <div class="messages" id="chatMessagesKb">
                         <div class="empty-state">
                             <div class="empty-mark gold">⌘</div>
-                            <h4>问知识，也可以直接办业务</h4>
-                            <p>命中单据、库存、审批这类意图时自动调工具；政策流程类问题回到知识库并标注来源。</p>
-                            <div class="prompt-grid" id="chatPrompts">
-                                <button data-prompt="查一下订单 SO20261201001 的状态">查单据状态</button>
-                                <button data-prompt="单笔退款超过 500 元要走什么审批？">查审批规则</button>
-                                <button data-prompt="退款多久能到账？">退款时效</button>
+                            <h4>知识库问答</h4>
+                            <p>只依据已入库的资料回答，答案带来源标注；资料里没有的会直接说没找到。</p>
+                            <div class="prompt-groups" id="chatPromptsKb">
+                                <div class="prompt-group">
+                                    <span class="prompt-group-label">制度与流程</span>
+                                    <div class="prompt-grid">
+                                        <button data-prompt="单笔退款超过 500 元要走什么审批？">审批阈值</button>
+                                        <button data-prompt="退款多久能到账？">退款时效</button>
+                                        <button data-prompt="一线城市出差住宿每晚最多报销多少？">差旅住宿标准</button>
+                                    </div>
+                                </div>
+                                <div class="prompt-group">
+                                    <span class="prompt-group-label">合规与运营</span>
+                                    <div class="prompt-grid">
+                                        <button data-prompt="客户手机号可以直接发给快递公司吗？">数据合规</button>
+                                        <button data-prompt="双十二大促期间退货按什么口径处理？">大促售后口径</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="messages hidden" id="chatMessagesAgent">
+                        <div class="empty-state">
+                            <div class="empty-mark gold">⌘</div>
+                            <h4>业务办理</h4>
+                            <p>直接查单据、库存、客户与审批，写操作会先给预览，确认后才执行。</p>
+                            <div class="prompt-groups" id="chatPromptsAgent">
+                                <div class="prompt-group">
+                                    <span class="prompt-group-label">查询</span>
+                                    <div class="prompt-grid">
+                                        <button data-prompt="查一下订单 SO20261201001 的状态">查单据</button>
+                                        <button data-prompt="哪些商品缺货，需要补货？">库存预警</button>
+                                        <button data-prompt="现在有哪些待审批的售后？">审批池</button>
+                                        <button data-prompt="现在有哪些待办？">今日待办</button>
+                                    </div>
+                                </div>
+                                <div class="prompt-group">
+                                    <span class="prompt-group-label">办理</span>
+                                    <div class="prompt-grid">
+                                        <button data-prompt="帮我评估 SO20261204006 能不能退货">退货评估</button>
+                                        <button data-prompt="查一下客户李娜的档案">客户档案</button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -513,11 +551,11 @@
                         <button class="attach-btn" type="button" id="chatAttach" title="上传文档并基于它提问" aria-label="上传文档">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12.5l6.4-6.4a3 3 0 014.2 4.2l-7.6 7.6a5 5 0 01-7.1-7.1l6.6-6.6" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         </button>
-                        <textarea id="chatInput" rows="1" placeholder="例如：帮我评估 SO20261201001 能否退货 / 7 天无理由退货怎么规定的" aria-label="输入问题"></textarea>
+                        <textarea id="chatInput" rows="1" placeholder="例如：7 天无理由退货怎么规定的 / 一线城市住宿标准" aria-label="输入问题"></textarea>
                         <button class="send-btn gold" type="submit" aria-label="发送">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         </button>
-                        <div class="composer-meta"><span>自动分流 · Enter 发送 · Shift+Enter 换行</span><span class="mono" id="chatSession"></span></div>
+                        <div class="composer-meta"><span>知识库 / 业务办理各自独立会话 · Enter 发送 · Shift+Enter 换行</span><span class="mono" id="chatSession"></span></div>
                     </form>
                 </div>
             </section>
@@ -611,6 +649,6 @@
 </div>
 
 <div class="toast-host" id="toastHost" aria-live="polite"></div>
-<script src="/assets/app.js?v=20261236" defer></script>
+<script src="/assets/app.js?v=20261239" defer></script>
 </body>
 </html>
