@@ -4016,6 +4016,32 @@ button {
     grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
+/* 固定列位：附件按钮隐藏（display:none）时输入框不能滑到 auto 列，否则会被挤窄 */
+.composer .attach-btn {
+    grid-column: 1;
+}
+
+.composer textarea {
+    grid-column: 2;
+}
+
+.composer .send-btn {
+    grid-column: 3;
+}
+
+/* 业务办理默认不展示附件按钮：输入区独占整行，宽度与知识库窗口一致 */
+.composer.no-attach {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.composer.no-attach textarea {
+    grid-column: 1;
+}
+
+.composer.no-attach .send-btn {
+    grid-column: 2;
+}
+
 .attach-btn {
     width: 44px;
     height: 44px;

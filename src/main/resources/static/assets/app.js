@@ -1853,6 +1853,8 @@
         // 业务办理默认不展示上传入口：文档只在业务真需要（知识缺失/用户主动要补资料）时出现
         const attach = $('#chatAttach');
         if (attach) { attach.classList.toggle('hidden', next === 'agent'); }
+        const composer = $('#chatForm');
+        if (composer) { composer.classList.toggle('no-attach', next === 'agent'); }
         if (next === 'agent') { setAttachStatus(''); }
         sessionLabel();
         const input = $('#chatInput');
