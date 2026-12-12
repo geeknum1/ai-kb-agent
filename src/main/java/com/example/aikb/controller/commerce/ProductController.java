@@ -3,6 +3,7 @@ package com.example.aikb.controller.commerce;
 import com.example.aikb.auth.AuthContext;
 import com.example.aikb.common.Result;
 import com.example.aikb.model.entity.BizProduct;
+import com.example.aikb.service.AuditService;
 import com.example.aikb.service.commerce.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +23,7 @@ import java.util.List;
 public class ProductController {
 
     private final ProductService productService;
+    private final AuditService auditService;
 
     @GetMapping
     public Result<List<BizProduct>> list(@RequestParam(value = "keyword", required = false) String keyword,
@@ -36,18 +38,28 @@ public class ProductController {
 
     @PostMapping
     public Result<BizProduct> create(@RequestBody BizProduct product) {
-        return Result.ok(productService.create(tenant(), product));
+        BizProduct created = productService.create(tenant(), product);
+        auditService.record(AuditService.PRODUCT_CREATE, created.getSku(),
+                "新建商品 " + created.getName() + "，价格=" + created.getPrice(), true);
+        return Result.ok(created);
     }
 
     @PutMapping("/{id}")
     public Result<BizProduct> update(@PathVariable("id") Long id, @RequestBody BizProduct product) {
-        return Result.ok(productService.update(tenant(), id, product));
+        BizProduct updated = productService.update(tenant(), id, product);
+        auditService.record(AuditService.PRODUCT_UPDATE, "product:" + id,
+                "更新商品 " + updated.getSku() + "，库存=" + updated.getStock()
+                        + "，价格=" + updated.getPrice(), true);
+        return Result.ok(updated);
     }
 
     @PostMapping("/{id}/status")
     public Result<BizProduct> changeStatus(@PathVariable("id") Long id,
                                            @RequestParam("status") String status) {
-        return Result.ok(productService.changeStatus(tenant(), id, status));
+        BizProduct updated = productService.changeStatus(tenant(), id, status);
+        auditService.record(AuditService.PRODUCT_STATUS_CHANGE, "product:" + id,
+                "商品 " + updated.getSku() + " 状态改为 " + status, true);
+        return Result.ok(updated);
     }
 
     private String tenant() {

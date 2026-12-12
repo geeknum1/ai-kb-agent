@@ -17,6 +17,7 @@
         hittest: { eyebrow: 'RETRIEVAL DEBUG', title: '命中测试' },
         chat: { eyebrow: 'INTENT ROUTED CHAT', title: '智能问答' },
         stats: { eyebrow: 'GOVERNANCE', title: '运营统计' },
+        audit: { eyebrow: 'AUDIT TRAIL', title: '审计日志' },
         users: { eyebrow: 'ACCESS CONTROL', title: '账号管理' }
     };
 
@@ -56,6 +57,7 @@
         currentKbId: null,
         apps: [],
         users: { page: 1, size: 10, keyword: '', tenantId: '', role: '', status: '', records: [], total: 0 },
+        audit: { page: 1, size: 20, action: '', userId: '', success: '', from: '', to: '', keyword: '', records: [], total: 0, actions: [] },
         chatting: { chat: false },
         commerce: {
             summary: null,
@@ -172,6 +174,7 @@
             bindChat();
             bindStats();
             bindUsers();
+            bindAudit();
             bindCommerce();
             uiBound = true;
         }
@@ -277,6 +280,9 @@
                 break;
             case 'stats':
                 loadStats();
+                break;
+            case 'audit':
+                loadAudit();
                 break;
             case 'users':
                 loadUsers();
@@ -3691,8 +3697,178 @@
             </div>`;
     }
 
-    function openUserForm(user) {
-        const editing = Boolean(user);
+    /* ---------------- 审计日志 ---------------- */
+    const AUDIT_ACTION_LABEL = {
+        LOGIN_SUCCESS: '登录成功', LOGIN_FAILED: '登录失败',
+        CHAT_ASK: '问答提问', DOC_UPLOAD: '文档上传', DOC_DELETE: '文档删除',
+        DOC_DEDUP: '文档去重', DOC_ACL_UPDATE: '文档权限变更', DOC_ACL_QUERY: '文档权限查询',
+        ADMIN_STATS_QUERY: '统计查询', ADMIN_QUOTA_QUERY: '配额查询', ADMIN_QUOTA_UPDATE: '配额修改',
+        USER_CREATE: '账号新建', USER_UPDATE: '账号修改', USER_RESET_PASSWORD: '重置密码',
+        USER_STATUS_CHANGE: '账号启停', OPEN_API_CHAT: '开放接口问答',
+        APP_CREATE: '应用新建', APP_UPDATE: '应用修改', APP_STATUS_CHANGE: '应用启停',
+        APP_DELETE: '应用删除', APP_ROTATE_KEY: '密钥轮换',
+        KB_CREATE: '知识库新建', KB_UPDATE: '知识库修改', KB_DELETE: '知识库删除',
+        CHUNK_UPDATE: '切片修改', CHUNK_STATUS_CHANGE: '切片状态变更',
+        ORDER_CREATE: '创建订单', ORDER_PAY: '订单支付', ORDER_SHIP: '订单发货',
+        ORDER_COMPLETE: '订单完成', ORDER_CANCEL: '订单取消',
+        AFTER_SALE_CREATE: '发起售后', AFTER_SALE_APPROVE: '售后同意', AFTER_SALE_REJECT: '售后驳回',
+        APPROVAL_CREATE: '提交审批', APPROVAL_APPROVE: '审批通过', APPROVAL_REJECT: '审批驳回',
+        PRODUCT_CREATE: '商品新建', PRODUCT_UPDATE: '商品修改', PRODUCT_STATUS_CHANGE: '商品上下架',
+        RULE_CREATE: '规则新建', RULE_UPDATE: '规则修改', RULE_DELETE: '规则删除',
+        CUSTOMER_CREATE: '客户新建', CUSTOMER_UPDATE: '客户修改'
+    };
+
+    function auditActionLabel(action) {
+        return AUDIT_ACTION_LABEL[action] || action || '—';
+    }
+
+    function bindAudit() {
+        const form = $('#auditFilter');
+        if (!form) { return; }
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            const audit = state.audit;
+            audit.action = $('#auditAction').value;
+            audit.userId = $('#auditUser').value.trim();
+            audit.success = $('#auditSuccess').value;
+            audit.from = $('#auditFrom').value;
+            audit.to = $('#auditTo').value;
+            audit.keyword = $('#auditKeyword').value.trim();
+            audit.page = 1;
+            loadAudit();
+        });
+        $('#auditReset').addEventListener('click', () => {
+            $('#auditFilter').reset();
+            const audit = state.audit;
+            audit.page = 1;
+            audit.action = '';
+            audit.userId = '';
+            audit.success = '';
+            audit.from = '';
+            audit.to = '';
+            audit.keyword = '';
+            loadAudit();
+        });
+        $('#auditPager').addEventListener('click', event => {
+            const button = event.target.closest('[data-page]');
+            if (!button || button.disabled) { return; }
+            state.audit.page = Number(button.dataset.page);
+            loadAudit();
+        });
+        $('#auditTable').addEventListener('click', event => {
+            const button = event.target.closest('[data-audit-id]');
+            if (!button) { return; }
+            const record = state.audit.records.find(item => String(item.id) === button.dataset.auditId);
+            if (record) { openAuditDetail(record); }
+        });
+    }
+
+    async function loadAudit() {
+        const audit = state.audit;
+        const query = new URLSearchParams({ page: audit.page, size: audit.size });
+        ['action', 'userId', 'success', 'from', 'to', 'keyword'].forEach(key => {
+            if (audit[key] !== '' && audit[key] !== null && audit[key] !== undefined) {
+                query.set(key, audit[key]);
+            }
+        });
+        try {
+            const [page, summary, actions] = await Promise.all([
+                api('/api/audit/logs?' + query.toString()),
+                api('/api/audit/summary'),
+                api('/api/audit/actions')
+            ]);
+            audit.records = page.records || [];
+            audit.total = page.total || 0;
+            audit.actions = actions || [];
+            renderAuditActions();
+            renderAuditSummary(summary || {});
+            renderAudit();
+        } catch (error) {
+            toast(error.message, 'error');
+        }
+    }
+
+    function renderAuditActions() {
+        const select = $('#auditAction');
+        if (!select) { return; }
+        const current = state.audit.action;
+        const countOf = item => Number(item.count || 0);
+        select.innerHTML = '<option value="">全部动作</option>'
+            + state.audit.actions.map(item => {
+                const code = String(item.action || '');
+                return `<option value="${escapeHtml(code)}">${escapeHtml(auditActionLabel(code))} · ${formatNumber(countOf(item))}</option>`;
+            }).join('');
+        select.value = current;
+    }
+
+    function renderAuditSummary(summary) {
+        $('#aTotal').textContent = formatNumber(Number(summary.total || 0));
+        $('#aToday').textContent = formatNumber(Number(summary.today || 0));
+        $('#aFailed').textContent = formatNumber(Number(summary.failedToday || 0));
+        $('#aActions').textContent = formatNumber(Number(summary.actionCount || 0));
+        $('#auditUpdated').textContent = '更新于 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
+    }
+
+    function renderAudit() {
+        const host = $('#auditTable');
+        const records = state.audit.records;
+        $('#auditCount').textContent = formatNumber(state.audit.total);
+        if (!records.length) {
+            host.innerHTML = '<div class="empty-hint">没有匹配的审计记录，试着放宽时间或动作条件。</div>';
+            renderAuditPager();
+            return;
+        }
+        host.innerHTML = `
+            <div class="audit-head">
+                <span>时间</span><span>操作人</span><span>动作</span><span>对象</span><span>详情</span><span>IP</span><span>结果</span>
+            </div>
+            ${records.map(record => `
+                <div class="audit-row">
+                    <span class="mono">${escapeHtml(formatTime(record.createTime))}</span>
+                    <span class="audit-user">${escapeHtml(record.userId || '—')}</span>
+                    <span><b class="audit-action">${escapeHtml(auditActionLabel(record.action))}</b><small class="mono">${escapeHtml(record.action || '')}</small></span>
+                    <span class="mono audit-target" title="${escapeHtml(record.target || '')}">${escapeHtml(record.target || '—')}</span>
+                    <button class="link-btn audit-detail" data-audit-id="${record.id}" title="${escapeHtml(record.detail || '')}">${escapeHtml(record.detail || '—')}</button>
+                    <span class="mono">${escapeHtml(record.ip || '—')}</span>
+                    <span class="state-chip ${record.success === 1 ? 'on' : 'off'}">${record.success === 1 ? '成功' : '失败'}</span>
+                </div>`).join('')}`;
+        renderAuditPager();
+    }
+
+    function renderAuditPager() {
+        const { page, size, total } = state.audit;
+        const pages = Math.max(1, Math.ceil(total / size));
+        $('#auditPager').innerHTML = `
+            <span>共 ${formatNumber(total)} 条 · 第 ${page} / ${pages} 页</span>
+            <div class="pager-actions">
+                <button class="btn ghost small" data-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>上一页</button>
+                <button class="btn ghost small" data-page="${page + 1}" ${page >= pages ? 'disabled' : ''}>下一页</button>
+            </div>`;
+    }
+
+    function openAuditDetail(record) {
+        $('#modalTitle').textContent = '审计详情 · ' + auditActionLabel(record.action);
+        const rows = [
+            ['时间', formatTime(record.createTime)],
+            ['操作人', record.userId || '—'],
+            ['租户', record.tenantId || '—'],
+            ['动作', `${auditActionLabel(record.action)}（${record.action || '—'}）`],
+            ['对象', record.target || '—'],
+            ['结果', record.success === 1 ? '成功' : '失败'],
+            ['IP', record.ip || '—'],
+            ['请求号', record.requestId || '—'],
+            ['详情', record.detail || '—']
+        ];
+        $('#modalBody').innerHTML = `
+            <div class="audit-detail-list">
+                ${rows.map(([label, value]) => `<div class="audit-detail-item"><span>${escapeHtml(label)}</span><b>${escapeHtml(String(value))}</b></div>`).join('')}
+            </div>
+            <div class="confirm-actions"><button class="btn ghost small" type="button" id="auditDetailClose">关闭</button></div>`;
+        showModal();
+        $('#auditDetailClose').addEventListener('click', closeModal);
+    }
+
+    function openUserForm(user) {        const editing = Boolean(user);
         $('#modalTitle').textContent = editing ? '编辑账号' : '新建账号';
         $('#modalBody').innerHTML = `
             <form class="form-stack" id="userForm">

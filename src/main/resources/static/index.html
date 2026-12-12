@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Mucha">
-    <link rel="stylesheet" href="/assets/app.css?v=20261243">
+    <link rel="stylesheet" href="/assets/app.css?v=20261244">
 </head>
 <body>
 <div class="aurora" aria-hidden="true">
@@ -129,6 +129,10 @@
             <button class="nav-item" data-page="stats">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V9m7 11V4m7 16v-7" stroke-width="2" stroke-linecap="round"/></svg>
                 <span>运营统计</span>
+            </button>
+            <button class="nav-item" data-page="audit">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5M12 3.5V7m0-3.5h3.4M12 7.6v4.6l3.1 2" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>审计日志</span>
             </button>
             <button class="nav-item hidden" data-page="users" id="navUsers">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20M9.5 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM17 4.5a3 3 0 0 1 0 5.8M21 20v-1.5a4 4 0 0 0-3-3.85" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -621,6 +625,43 @@
                     <div class="pager" id="userPager"></div>
                 </section>
             </section>
+
+            <section class="page" id="page-audit">
+                <div class="section-intro">
+                    <p>登录、问答、业务写操作与后台管理动作统一留痕，可按人、动作、时间与关键字检索；普通账号只能看到本租户。</p>
+                    <span class="section-meta" id="auditUpdated">—</span>
+                </div>
+                <div class="kpi-row">
+                    <article class="kpi-card"><span class="kpi-label">累计记录</span><strong id="aTotal">—</strong><small>ALL EVENTS</small></article>
+                    <article class="kpi-card"><span class="kpi-label">今日操作</span><strong id="aToday">—</strong><small>TODAY</small></article>
+                    <article class="kpi-card"><span class="kpi-label">今日失败</span><strong id="aFailed">—</strong><small>FAILED TODAY</small></article>
+                    <article class="kpi-card accent"><span class="kpi-label">动作类型</span><strong id="aActions">—</strong><small>DISTINCT ACTIONS</small></article>
+                </div>
+                <section class="panel">
+                    <div class="panel-head">
+                        <h3>审计明细 <span class="count" id="auditCount">0</span></h3>
+                        <span class="panel-note">AUDIT TRAIL</span>
+                    </div>
+                    <form class="audit-filter" id="auditFilter">
+                        <select id="auditAction" aria-label="动作类型">
+                            <option value="">全部动作</option>
+                        </select>
+                        <input id="auditUser" placeholder="操作账号，如 admin" aria-label="操作账号">
+                        <select id="auditSuccess" aria-label="结果">
+                            <option value="">全部结果</option>
+                            <option value="1">成功</option>
+                            <option value="0">失败</option>
+                        </select>
+                        <input id="auditFrom" type="date" aria-label="开始日期">
+                        <input id="auditTo" type="date" aria-label="结束日期">
+                        <input id="auditKeyword" placeholder="目标 / 详情 / 请求号" aria-label="关键字">
+                        <button class="btn primary small" type="submit">筛选</button>
+                        <button class="btn ghost small" type="button" id="auditReset">重置</button>
+                    </form>
+                    <div class="audit-table" id="auditTable"></div>
+                    <div class="pager" id="auditPager"></div>
+                </section>
+            </section>
         </div>
     </main>
 </div>
@@ -649,6 +690,6 @@
 </div>
 
 <div class="toast-host" id="toastHost" aria-live="polite"></div>
-<script src="/assets/app.js?v=20261243" defer></script>
+<script src="/assets/app.js?v=20261244" defer></script>
 </body>
 </html>

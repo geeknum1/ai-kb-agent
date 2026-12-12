@@ -4,6 +4,7 @@ import com.example.aikb.auth.AuthContext;
 import com.example.aikb.common.Result;
 import com.example.aikb.model.dto.CreateOrderRequest;
 import com.example.aikb.model.entity.BizOrder;
+import com.example.aikb.service.AuditService;
 import com.example.aikb.service.commerce.OrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ import java.util.Map;
 public class OrderController {
 
     private final OrderService orderService;
+    private final AuditService auditService;
 
     @GetMapping
     public Result<List<BizOrder>> list(@RequestParam(value = "status", required = false) String status,
@@ -42,27 +44,39 @@ public class OrderController {
 
     @PostMapping
     public Result<BizOrder> create(@Valid @RequestBody CreateOrderRequest request) {
-        return Result.ok(orderService.create(tenant(), request));
+        BizOrder order = orderService.create(tenant(), request);
+        auditService.record(AuditService.ORDER_CREATE, order.getOrderNo(),
+                "创建订单，金额=" + order.getAmount(), true);
+        return Result.ok(order);
     }
 
     @PostMapping("/{orderNo}/pay")
     public Result<BizOrder> pay(@PathVariable("orderNo") String orderNo) {
-        return Result.ok(orderService.pay(tenant(), orderNo));
+        BizOrder order = orderService.pay(tenant(), orderNo);
+        auditService.record(AuditService.ORDER_PAY, orderNo, "支付订单", true);
+        return Result.ok(order);
     }
 
     @PostMapping("/{orderNo}/ship")
     public Result<BizOrder> ship(@PathVariable("orderNo") String orderNo) {
-        return Result.ok(orderService.ship(tenant(), orderNo));
+        BizOrder order = orderService.ship(tenant(), orderNo);
+        auditService.record(AuditService.ORDER_SHIP, orderNo, "订单发货", true);
+        return Result.ok(order);
     }
 
     @PostMapping("/{orderNo}/complete")
     public Result<BizOrder> complete(@PathVariable("orderNo") String orderNo) {
-        return Result.ok(orderService.complete(tenant(), orderNo));
+        BizOrder order = orderService.complete(tenant(), orderNo);
+        auditService.record(AuditService.ORDER_COMPLETE, orderNo, "订单完成", true);
+        return Result.ok(order);
     }
 
     @PostMapping("/{orderNo}/cancel")
     public Result<BizOrder> cancel(@PathVariable("orderNo") String orderNo) {
-        return Result.ok(orderService.cancel(tenant(), orderNo, AuthContext.require().username()));
+        String operator = AuthContext.require().username();
+        BizOrder order = orderService.cancel(tenant(), orderNo, operator);
+        auditService.record(AuditService.ORDER_CANCEL, orderNo, "取消订单，操作人=" + operator, true);
+        return Result.ok(order);
     }
 
     private String tenant() {

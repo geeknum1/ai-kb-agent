@@ -6,6 +6,7 @@ import com.example.aikb.model.dto.ChunkStatusRequest;
 import com.example.aikb.model.dto.ChunkUpdateRequest;
 import com.example.aikb.model.dto.ChunkVO;
 import com.example.aikb.model.dto.DocVO;
+import com.example.aikb.service.AuditService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -30,11 +31,15 @@ import java.util.List;
 public class DocController {
 
     private final AiClient aiClient;
+    private final AuditService auditService;
 
     @PostMapping("/upload")
     public Result<DocVO> upload(@RequestParam("file") MultipartFile file,
                                 @RequestParam(value = "kbId", required = false) Long kbId) {
-        return Result.ok(aiClient.upload(file, kbId));
+        DocVO doc = aiClient.upload(file, kbId);
+        auditService.record(AuditService.DOC_UPLOAD, doc == null ? null : String.valueOf(doc.id()),
+                "上传文档 " + file.getOriginalFilename() + "，大小=" + file.getSize() + "B", true);
+        return Result.ok(doc);
     }
 
     @GetMapping("/list")

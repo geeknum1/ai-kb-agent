@@ -3,6 +3,7 @@ package com.example.aikb.controller.commerce;
 import com.example.aikb.auth.AuthContext;
 import com.example.aikb.common.Result;
 import com.example.aikb.model.entity.BizCustomer;
+import com.example.aikb.service.AuditService;
 import com.example.aikb.service.commerce.CustomerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +23,7 @@ import java.util.List;
 public class CustomerController {
 
     private final CustomerService customerService;
+    private final AuditService auditService;
 
     @GetMapping
     public Result<List<BizCustomer>> list(@RequestParam(value = "keyword", required = false) String keyword) {
@@ -40,12 +42,18 @@ public class CustomerController {
 
     @PostMapping
     public Result<BizCustomer> create(@RequestBody BizCustomer customer) {
-        return Result.ok(customerService.create(tenant(), customer));
+        BizCustomer created = customerService.create(tenant(), customer);
+        auditService.record(AuditService.CUSTOMER_CREATE, "customer:" + created.getId(),
+                "新建客户 " + created.getName(), true);
+        return Result.ok(created);
     }
 
     @PutMapping("/{id}")
     public Result<BizCustomer> update(@PathVariable("id") Long id, @RequestBody BizCustomer customer) {
-        return Result.ok(customerService.update(tenant(), id, customer));
+        BizCustomer updated = customerService.update(tenant(), id, customer);
+        auditService.record(AuditService.CUSTOMER_UPDATE, "customer:" + id,
+                "更新客户 " + updated.getName(), true);
+        return Result.ok(updated);
     }
 
     private String tenant() {

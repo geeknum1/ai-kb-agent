@@ -6,6 +6,7 @@ import com.example.aikb.common.Result;
 import com.example.aikb.infra.AiClient;
 import com.example.aikb.model.dto.UnifiedChatRequest;
 import com.example.aikb.service.AiQuotaService;
+import com.example.aikb.service.AuditService;
 import com.example.aikb.service.ChatHistoryService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -41,6 +42,7 @@ public class UnifiedChatController {
     private final AiQuotaService quotaService;
     private final com.example.aikb.service.AppConfigService appConfigService;
     private final ChatHistoryService chatHistoryService;
+    private final com.example.aikb.service.AuditService auditService;
     private final ObjectMapper objectMapper;
 
     @PostMapping("/ask")
@@ -51,6 +53,7 @@ public class UnifiedChatController {
         recordTurn(user, request, String.valueOf(result.getOrDefault("answer", "")),
                 result.get("intentLabel") == null ? null : String.valueOf(result.get("intentLabel")),
                 toolNames(result.get("toolCalls")));
+        auditAsk(request, result.get("intentLabel") == null ? null : String.valueOf(result.get("intentLabel")));
         return Result.ok(result);
     }
 
@@ -58,6 +61,7 @@ public class UnifiedChatController {
     public void askStream(@Valid @RequestBody UnifiedChatRequest request, HttpServletResponse response) {
         AuthUser user = AuthContext.require();
         quotaService.enter(user, "unified_stream");
+        auditAsk(request, null);
         ByteArrayOutputStream captured = new ByteArrayOutputStream();
         aiClient.streamUnified(withTools(request), response, chunk -> {
             try {
@@ -96,6 +100,17 @@ public class UnifiedChatController {
     }
 
     // ---------------- 会话历史落库 ----------------
+
+    /** 问答审计：只记模式、会话与问题摘要，不落完整正文，避免审计表变成聊天记录。 */
+    private void auditAsk(UnifiedChatRequest request, String intent) {
+        String question = request.message();
+        String brief = question.length() <= 60 ? question : question.substring(0, 60) + "…";
+        String detail = "mode=" + (request.mode() == null ? "auto" : request.mode())
+                + "，session=" + request.sessionId()
+                + (intent == null ? "" : "，意图=" + intent)
+                + "，问题=" + brief;
+        auditService.record(AuditService.CHAT_ASK, request.sessionId(), detail, true);
+    }
 
     private void recordTurn(AuthUser user, UnifiedChatRequest request, String answer,
                             String intent, List<String> tools) {
