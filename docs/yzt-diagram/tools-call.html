@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1480px; background: #ffffff; color: #1a1a1a;
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    padding: 34px 40px 30px;
+  }
+  .cap { font-size: 13px; color: #8a8178; letter-spacing: .08em; margin-bottom: 18px; }
+  .cap b { color: #9e3b22; font-weight: 600; }
+
+  .flow { display: flex; align-items: stretch; gap: 0; }
+  .step {
+    flex: 1; background: #fbfaf7; border: 1px solid #ddd6ca; border-radius: 6px;
+    padding: 14px 14px 13px; min-height: 118px;
+  }
+  .step .no {
+    font-family: Consolas, monospace; font-size: 11px; color: #9e3b22;
+    letter-spacing: .1em; margin-bottom: 7px;
+  }
+  .step h4 { font-size: 14px; font-weight: 600; margin-bottom: 7px; }
+  .step p { font-size: 11.5px; line-height: 1.55; color: #5f5850; }
+  .step code {
+    font-family: Consolas, monospace; font-size: 11px; color: #9e3b22;
+    background: #f4efe7; padding: 1px 4px; border-radius: 3px;
+  }
+  .arrow {
+    width: 34px; display: flex; align-items: center; justify-content: center;
+    color: #b9b1a5; font-size: 18px;
+  }
+
+  .back {
+    margin-top: 16px; border: 1px dashed #cfc6b6; border-radius: 6px;
+    padding: 12px 16px; background: #fdfcf9;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .back .tag {
+    font-size: 11px; color: #9e3b22; letter-spacing: .12em; white-space: nowrap;
+    border-right: 1px solid #ddd6ca; padding-right: 14px; margin-right: 4px;
+  }
+  .back .item { font-size: 12px; color: #4d463f; white-space: nowrap; }
+  .back .item b { font-weight: 600; color: #1a1a1a; }
+  .back .sep { color: #c5bcae; font-size: 13px; }
+
+  .sec { margin-top: 26px; font-size: 12px; letter-spacing: .18em; color: #8a8178; margin-bottom: 10px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  th, td { border: 1px solid #e2dcd2; padding: 9px 11px; text-align: left; vertical-align: top; }
+  th { background: #f6f3ee; font-weight: 600; color: #3d3730; font-size: 11.5px; }
+  td.tool { font-family: Consolas, monospace; color: #9e3b22; font-weight: 600; white-space: nowrap; }
+  td { color: #4d463f; line-height: 1.5; }
+  td b { color: #1a1a1a; font-weight: 600; }
+  td code { font-family: Consolas, monospace; background: #f4efe7; padding: 1px 4px; border-radius: 3px; color: #8a3a22; }
+
+  .guard {
+    margin-top: 18px; display: flex; gap: 12px;
+  }
+  .guard div {
+    flex: 1; border-left: 3px solid #9e3b22; background: #fbf8f4;
+    padding: 10px 14px; font-size: 11.5px; color: #4d463f; line-height: 1.55;
+  }
+  .guard div span { display: block; font-size: 11px; color: #9e3b22; letter-spacing: .1em; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+
+<div class="cap">图 1　工具调用核心链路（以 <b>bookAppointment</b> 为例，其余两个工具同构）</div>
+
+<div class="flow">
+  <div class="step">
+    <div class="no">STEP 01</div>
+    <h4>用户一句话</h4>
+    <p>「帮我挂明天上午儿科，张三，身份证 4401…」<br>前端 <code>POST /xiaozhi/chat</code></p>
+  </div>
+  <div class="arrow">→</div>
+  <div class="step">
+    <div class="no">STEP 02</div>
+    <h4>Controller 接收</h4>
+    <p>组装 <code>ResponseBodyEmitter(0)</code>；<br>读会话记忆，注入系统提示词与当天日期</p>
+  </div>
+  <div class="arrow">→</div>
+  <div class="step">
+    <div class="no">STEP 03</div>
+    <h4>模型决策</h4>
+    <p>DeepSeek 判断「这是预约业务」；<br>从 <code>@Tool</code> 描述里挑中 <code>bookAppointment</code></p>
+  </div>
+  <div class="arrow">→</div>
+  <div class="step">
+    <div class="no">STEP 04</div>
+    <h4>返回 tool_call</h4>
+    <p>参数由模型抽取：<br>姓名 / 身份证 / 科室 / 日期 / 时段</p>
+  </div>
+  <div class="arrow">→</div>
+  <div class="step">
+    <div class="no">STEP 05</div>
+    <h4>框架反射调用</h4>
+    <p>LangChain4j 调 <code>AppointmentTools</code>；<br>服务层校验必填、选号源、查重</p>
+  </div>
+  <div class="arrow">→</div>
+  <div class="step">
+    <div class="no">STEP 06</div>
+    <h4>落库与扣号</h4>
+    <p><code>save(appointment)</code><br><code>takeOne()</code>：<br><code>available-1 WHERE &gt;0</code></p>
+  </div>
+</div>
+
+<div class="back">
+  <div class="tag">回程</div>
+  <div class="item"><b>工具返回字符串</b>（成功/失败原因）</div>
+  <div class="sep">→</div>
+  <div class="item">作为 <b>tool 消息</b> 回填上下文</div>
+  <div class="sep">→</div>
+  <div class="item">模型二次生成自然语言</div>
+  <div class="sep">→</div>
+  <div class="item"><b>SSE 逐 token</b> 经 nginx（关缓冲）</div>
+  <div class="sep">→</div>
+  <div class="item">前端 <b>onDownloadProgress</b> 逐字渲染</div>
+</div>
+
+<div class="sec">三 个 工 具 的 输 入 与 关 键 动 作</div>
+<table>
+  <tr>
+    <th style="width:170px">工具</th>
+    <th style="width:230px">触发场景</th>
+    <th style="width:300px">入参（模型抽取）</th>
+    <th>内部关键动作</th>
+  </tr>
+  <tr>
+    <td class="tool">querySchedule</td>
+    <td>「儿科明天上午还有号吗」</td>
+    <td>科室、日期（归一化）、时段、医生（可空）</td>
+    <td>科室名→<code>depcode</code>（精确+包含匹配）；查 <code>status=1 AND available_number&gt;0</code>，按余号降序取前 3；无号时汇总最近 3 个日期时段</td>
+  </tr>
+  <tr>
+    <td class="tool">bookAppointment</td>
+    <td>「就挂张敏的号」+ 用户确认后</td>
+    <td>姓名、身份证号、科室、日期、时段、医生（可空）</td>
+    <td>必填校验 → <code>pickOne()</code> 选余号最多的排班 → <code>getOne()</code> 查重 → <code>save()</code> → <code>takeOne()</code> 条件扣减</td>
+  </tr>
+  <tr>
+    <td class="tool">cancelAppointment</td>
+    <td>「把明天儿科的号退了」</td>
+    <td>姓名、身份证号、科室、日期、时段（五项必填）</td>
+    <td>按五项组合定位记录 → <code>removeById()</code> → <code>releaseOne()</code> 回补（<code>available &lt; reserved</code> 才加）</td>
+  </tr>
+</table>
+
+<div class="guard">
+  <div><span>第一层 · 提示词约束（让模型倾向于正确）</span>业务必须走工具；缺参数先追问、不得编造；预约前必须复述并等用户明确确认；不得声称已完成，除非工具返回成功。</div>
+  <div><span>第二层 · 代码兜底（保证错不了）</span>必填校验、科室白名单、日期合法性、重复预约检测、余号条件更新，全部在 Service 层执行，模型绕过不了。</div>
+</div>
+
+</body>
+</html>
